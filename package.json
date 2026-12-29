@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "package:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File native/build-panel.ps1 && powershell -NoProfile -ExecutionPolicy Bypass -File shell/build.ps1 && npm run build && electron-builder --win nsis --x64 && powershell -NoProfile -ExecutionPolicy Bypass -File shell/package-arm64.ps1",
+    "package:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File native/build-panel.ps1 && powershell -NoProfile -ExecutionPolicy Bypass -File shell/build.ps1 && npm run build && electron-builder --win nsis --x64 --publish never && powershell -NoProfile -ExecutionPolicy Bypass -File shell/package-arm64.ps1",
     "verify:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File shell/verify-windows.ps1",
     "preview": "vite preview --host 0.0.0.0",
     "start": "npm run build && electron .",
