@@ -6,7 +6,7 @@
     "output": "release"
   },
   "extraFiles": [
-    { "from": "shell/GalaxyShell.exe", "to": "GalaxyShell.exe" }
+    { "from": "shell/GalaxyShell.release.exe", "to": "GalaxyShell.exe" }
   ],
   "files": [
     "electron/**/*.cjs",
@@ -25,6 +25,7 @@
     "!native/**/*test*.exe"
   ],
   "win": {
+    "icon": "native/Launcher.ico",
     "target": [
       {
         "target": "nsis",

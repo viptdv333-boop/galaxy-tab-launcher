@@ -1,6 +1,8 @@
 {
   "name": "galaxy-tab-launcher",
   "version": "1.0.0",
+  "description": "Touch-first Windows desktop shell",
+  "author": "viptdv333-boop",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
