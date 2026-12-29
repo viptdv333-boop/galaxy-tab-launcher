@@ -1,4 +1,8 @@
-# Galaxy Tab Launcher 1.0.0
+# Galaxy Tab Launcher 1.0.1
+
+## Changes
+
+- Launch applications with a single touch on home screen and app drawer shortcuts.
 
 Touch-first desktop shell for Windows.
 

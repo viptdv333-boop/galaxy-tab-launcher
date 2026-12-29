@@ -123,10 +123,10 @@ function Tile({app,open,menu,compact=false,move,selected,face}){
     }} onPointerMove={e=>{if(start.current&&Math.hypot(e.clientX-start.current[0],e.clientY-start.current[1])>10)cancel();}}
     onPointerLeave={cancel} onPointerUp={e=>{
       cancel();
-      // A drag can suppress Chromium's next click, especially inside the drawer.
-      if(e.pointerType==='touch'&&e.isPrimary!==false&&(isGroup(app)||selected!=null||face==='child')&&!skip.current&&start.current&&
+      // Launch on the first completed touch, even when Windows drops the click.
+      if(e.pointerType==='touch'&&e.isPrimary!==false&&!skip.current&&start.current&&
          Math.hypot(e.clientX-start.current[0],e.clientY-start.current[1])<10){
-        suppressRelease();open(app);
+        skip.current=true;suppressRelease();open(app);
       }
       start.current=null;
     }} onPointerCancel={()=>{cancel();start.current=null;}} onContextMenu={context}
