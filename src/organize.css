@@ -1,0 +1,329 @@
+
+/* Counts stay attached to the actual icon, independently of the label width. */
+.iconAnchor{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;transition:transform .16s,opacity .16s}
+.appCount{position:absolute;right:-5%;top:-3%;min-width:1.52em;height:1.52em;padding:0 .31em;
+  font:600 clamp(10px,1.5vh,16px)/1.52 "Segoe UI",sans-serif;background:#ff513d;color:#fff;
+  border-radius:50px;box-shadow:0 1px 3px #0003;pointer-events:none;text-align:center;z-index:1}
+.statusApps,.appMark{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.statusApps{gap:4px;height:1.25em}
+.statusApps i{width:4px;height:4px;background:currentColor;border-radius:50%}
+.statusApps .appMark{width:1.24em;height:1.24em;filter:drop-shadow(0 1px 1px #0005)}
+.appMark img{height:100%;width:100%;object-fit:contain}
+.statusApps img{border-radius:24%}
+.inbox .noticeText .appMark{width:34px;height:34px}
+.inbox .noticeText .appMark svg{padding:6px;border-radius:11px;background:#4174df;color:white}
+.bar .mini{position:relative}
+.bar .mini[data-running=true]:after{content:"";position:absolute;bottom:1px;width:3px;height:3px;background:white;box-shadow:0 0 2px #0009;border-radius:3px}
+.bar .mini[data-active=true]:after{width:13px}
+.bar .shortcuts{
+  --available:60vw;
+  --slot:calc(var(--available) / var(--slots));
+  --tap:clamp(39px,calc(var(--slot) - 4px),clamp(44px,4.1vw,66px));
+  max-width:var(--available);height:100%;
+  gap:clamp(3px,min(var(--slot) - 49px,var(--slot) - var(--tap)),1.45vw)
+}
+:root.edgeMode .bar .shortcuts .symbol{--icon:calc(clamp(32px,100vh - 8px,50px)*var(--shrink))}
+.edgeMode .bar .shortcuts :is(.key,.mini){height:100%;width:var(--tap);flex:none}
+.bar .mini .iconAnchor{margin-bottom:2px}
+.bar .mini .appCount{font-size:9px;right:-4px;top:0}
+.bar .navigation .key,.bar .shortcuts button,.bar .navigation .key:first-child{background:transparent}
+@media(max-width:940px){.bar .shortcuts{--available:calc(96vw - 330px)}}
+@media(max-width:600px){.bar .shortcuts{--available:calc(96vw - 218px)}}
+.screen .tile.combine .iconAnchor{transform:scale(1.09);outline:5px solid #ffffff55;border-radius:28%}
+.screen .tile.combine,.slot.selected .tile{background:none}
+.symbol.folderIcon{padding:9%;padding:calc(var(--icon)*.09);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6%;place-content:start}
+.symbol.folderIcon>.symbol{width:100%;box-shadow:none;font-size:7px}
+.folderIcon .symbol .keys{font-size:5px}
+.folderIcon .symbol .youtube{font-size:6px}
+.screen .folderCover{position:absolute;inset:0 0 var(--height);display:grid;place-items:center;background:#0c0a1447;backdrop-filter:blur(24px);z-index:6}
+.organize{width:min(500px,94vw);max-height:calc(92vh - var(--height));display:flex;flex-direction:column;gap:12px;padding:18px;
+  background:#292832ed;color:#fff;border-radius:30px;box-shadow:0 15px 80px #1113;animation:folderIn .19s ease-out}
+@keyframes folderIn{from{opacity:.4;transform:scale(.92)}}
+.organize header{padding:0 0 0 8px;gap:2px;flex:none}
+.organize header strong{font-size:19px;font-weight:600}
+.organize input{font-size:21px;font-weight:550;flex:1;min-width:0;height:44px;padding:0 10px;user-select:text;border-radius:14px}
+.organize input:focus{background:#89899b29}
+.organize button:not(.tile){border-radius:22px;min-width:44px;min-height:44px;touch-action:manipulation}
+.organize header button i,.tones i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #fffa}
+.tones{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}
+.tones i{color:#fff}
+.folderSlides{display:flex;flex-direction:column;min-height:0;overflow:hidden;border-radius:24px;background:#ffffff10}
+.folderWindow{overflow:clip;min-height:0;touch-action:none;height:calc(var(--folderRows)*clamp(76px,13.9vh,109px) + 20px)}
+.folderRail{display:flex;width:100%;height:100%;transition:transform .215s cubic-bezier(.2,.75,.2,1)}
+@media(prefers-reduced-motion:reduce){.folderRail{transition:none}}
+.organize .folderGrid{--cols:var(--folderCols);--rows:4;flex:0 0 100%;min-width:0;display:grid;
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--folderRows),minmax(0,1fr));padding:10px 8px;gap:4px}
+.folderGrid .tile{touch-action:none;container-type:size}
+.folderView .folderGrid .tile .symbol{--icon:min(78cqw,calc(95cqh - 22px),calc((87px - var(--folderCols)*6px)*var(--iconScale,1)))}
+.folderDots{display:flex;flex:none;justify-content:safe center;position:relative;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.organize .folderDots button:not(.tile){flex:none;min-width:36px;min-height:38px;background:none}
+.folderDots i{width:7px;aspect-ratio:1;border-radius:50%;background:currentColor;opacity:.38}
+.folderDots [aria-current] i{opacity:1;transform:scale(1.22)}
+.folderCover[data-lifted]{visibility:hidden;pointer-events:none}
+.folderGrid .tile[data-lifted]{opacity:.28}
+.slot[data-drop-here]:empty:after{content:"";width:var(--icon);aspect-ratio:1;border-radius:28%;background:#ffffff31;box-shadow:inset 0 0 0 2px #fffa}
+.folderView .folderGrid .tile .label{color:inherit;text-shadow:none}
+.organize.picker{position:relative;container:app-picker / size;height:min(690px,calc(92dvh - var(--height)));gap:8px;padding:14px;overflow:hidden}
+.organize.picker header{padding:0;gap:4px}
+.organize.picker header strong{flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.organize.picker .accept{padding:0 10px}
+.pickSearch{display:flex;align-items:center;background:#89899b29;border-radius:24px;flex:none;padding:0 4px 0 14px}
+.pickSearch>svg{opacity:.66}
+.organize.picker input{font-size:16px;font-weight:400;background:none}
+.pickList{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.pickList .symbol{--icon:35px}
+.pickList>button{width:100%;display:flex;align-items:center;padding:7px 10px;gap:12px;text-align:left}
+.pickList>button>span:nth-child(2){flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pickList small{display:block;overflow:hidden;text-overflow:ellipsis;opacity:.78;font-size:13px;margin-top:2px}
+.pickList p{margin:12px 4px;text-align:center;opacity:.8}
+.pickList>button[aria-pressed=true]{background:#6195ff23}
+.pickList>button>i{height:23px;width:23px;border:1px solid #9998;border-radius:50%;flex:none;display:grid;place-items:center}
+.pickList>button[aria-pressed=true]>i{background:#407aff;color:white}
+.organize .accept{padding:0 12px;color:#89bdff;font-weight:600}
+.pickStrip{display:flex;gap:4px;align-items:center;flex:none;border-top:1px solid #9994;padding:6px 0 0;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
+.pickStrip button{width:56px;height:54px;flex:none;position:relative}
+.pickStrip .symbol{--icon:39px}
+.pickStrip button>i{display:grid;place-items:center;position:absolute;top:1px;right:1px;background:#ec495c;color:white;width:19px;height:19px;border-radius:50%;box-shadow:0 1px 4px #0004}
+.organize.picker [role=alert]{font-size:14px;text-align:center}
+@media(max-width:440px){.organize.picker header strong{font-size:16px}}
+@media(max-height:560px){
+  .organize.picker{gap:4px;padding-block:6px}
+  .pickStrip button{height:44px}
+  .pickStrip .symbol{--icon:33px}
+}
+@container app-picker (max-height:225px){
+  .pickStrip{display:none}
+  .pickList button{padding-block:4px}
+}
+@container app-picker (max-height:155px){
+  .organize.picker header{position:absolute;top:6px;left:8px;right:8px}
+  .organize.picker header strong{visibility:hidden}
+  .pickSearch{margin:0 90px 0 48px;z-index:1}
+  .pickList p{margin:2px}
+}
+.powerLayer{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-start;justify-content:flex-end;background:#0a0b1344;padding:14px;border-radius:inherit}
+section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
+.powerList{max-height:100%;overflow:auto;width:min(100%,280px);padding:8px;background:#26262efc;border:1px solid #8883;border-radius:23px;box-shadow:0 10px 34px #0004;animation:folderIn .15s ease-out}
+.powerList [role=menuitem],.powerList button{width:100%;justify-content:flex-start;gap:15px;min-height:54px;padding:0 15px;border-radius:16px;font-size:16px}
+.powerList button:last-child{justify-content:center;background:#8882;margin-top:5px}
+.quick .powerList button svg{width:22px;height:22px}
+.powerList button:nth-child(4) svg{color:#ff7569}
+[data-theme=light] :is(.organize,.powerList){color:#20222a;background:#fafafcfa}
+[data-theme=light] .folderSlides,[data-theme=light] :is(.organize,.powerList) button:hover{background:#1111}
+[data-theme=light] .organize .accept{color:#1659c9}
+
+.bar .shortcuts .mini[data-preview=true]{opacity:.74;pointer-events:none}
+.bar .mini[data-preview=true] .iconAnchor{outline:2px dashed #fffe;outline-offset:1px;border-radius:27%;transform:scale(.9)}
+
+/* Use the terminal's original artwork, bypassing the padded Windows thumbnail. */
+.symbol.nevroLogo,.appMark.nevroLogo{background:#0e3aaa url('./nevro-terminal.png') center/102% 102% no-repeat;border-radius:50%}
+.bar .mini.insertHere .iconAnchor{transform:scale(1.12) translateY(-2px)}
+@media (min-width:940px){.bar .shortcuts .mini{touch-action:none}}
+.dockPopover{--card:#2b2a30;position:relative;margin:0 2px;background:var(--card);color:#fff;border-radius:21px;padding:4px 7px 6px;box-shadow:inset 0 0 0 1px #8883;animation:folderIn .14s ease-out;transform-origin:var(--tip) bottom}
+[data-theme=light] .dockPopover{--card:#fafafd;color:#181821}
+.dockPopover:after{content:"";position:absolute;width:12px;height:12px;bottom:-5px;left:calc(var(--tip) - 8px);transform:rotate(45deg);background:var(--card);border-radius:2px}
+.dockPopover header{height:46px;display:flex;gap:12px;padding:0 13px;border-bottom:1px solid #8884}
+.dockPopover header strong{font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dockPopover .symbol{--icon:27px}
+.dockPopover button{width:100%;height:52px;justify-content:flex-start;gap:14px;padding:0 16px;font-size:15px;border-radius:14px;touch-action:manipulation}
+.dockPopover button svg{width:21px;height:21px;stroke-width:1.85}
+.dockPopover button:hover,.dockPopover button:active{background:#8883}
+.dockPopover button:has(.lucide-trash-2){color:#ff8b83}
+[data-theme=light] .dockPopover button:has(.lucide-trash-2){color:#b22b28}
+
+/* Keep each original app icon recognisable on both the desktop and the dock. */
+.symbol.appPair{background:linear-gradient(135deg,#f5f7ffef 48.9%,#fff9 49%,#fff9 51%,#d6dceae8 51.1%)}
+.symbol.appPair.axis-y{background:linear-gradient(145deg,#f6f8ffef 49%,#fff9 49%,#fff9 51%,#d6dceae8 51.1%)}
+.symbol.appPair>.symbol{width:55%;height:55%;box-shadow:0 1px 2px #18253433;position:absolute;font-size:calc(var(--icon)*.19)}
+.appPair>.symbol:first-child{left:6%;top:6%}
+.appPair>.symbol:last-child{right:6%;bottom:6%}
+.appPair[data-missing]>.symbol{filter:grayscale(1);opacity:.65}
+.symbol.appPair .keys,.symbol.appPair .youtube{font-size:calc(var(--icon)*.13)}
+
+.edgeMode .bar .shortcuts .mini{touch-action:none;-webkit-user-drag:none}
+.dropPreview{position:fixed;inset:0;background:rgba(12,18,32,.18);pointer-events:none;color:#fff}
+.dropPane{position:absolute;inset:12.5% 20%;border-radius:24px;display:grid;place-items:center;
+  border:2px solid #e9f5ffdb;background:rgba(105,175,252,.31);box-shadow:0 6px 26px #101f3526;
+  transition:inset 145ms cubic-bezier(.22,.72,.12,1)}
+.dropPreview[data-zone="left"] .dropPane{inset:8px calc(50% + 3px) 8px 8px}
+.dropPreview[data-zone="right"] .dropPane{inset:8px 8px 8px calc(50% + 3px)}
+.dropPreview[data-zone="top"] .dropPane{inset:8px 8px calc(50% + 3px)}
+.dropPreview[data-zone="bottom"] .dropPane{inset:calc(50% + 3px) 8px 8px}
+.dropPane span,.dropCancel{display:flex;align-items:center;gap:7px;border-radius:30px;
+  font-weight:600;font-size:15px;line-height:20px;padding:12px 20px;background:#151a26ca;color:white}
+.dropCancel{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);box-sizing:border-box;justify-content:center;padding:0 6px;font-size:13px}
+.dropPreview[data-zone="cancel"] .dropCancel{background:#fff;color:#262932}
+.dropGhost{position:absolute;transform:translate(-50%,-130%);filter:drop-shadow(0 6px 12px #0005)}
+.dropGhost .symbol{width:54px;height:54px;font-size:18px}
+
+/* The full-size folder and the eight shortcuts have independent touch targets. */
+.screen .expandedFolder.tile{
+  --side:min(94cqw,calc(95cqh - 1.35 * var(--text) - 5px));
+  display:grid;place-items:center;position:relative;gap:0;overflow:visible;
+}
+.screen .expandedFolder>.tile{grid-area:1/1;position:relative;container-type:normal;overflow:visible;gap:4px}
+.expandedFace,.inlineGrid{
+  width:var(--side);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);
+  padding:calc(var(--side)*.055);border-radius:23%;
+}
+.expandedFace{box-shadow:inset 0 1px 2px #fff4,0 2px 8px #12142516}
+.expandedFolder .inlineGrid{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,calc(-50% - .64 * var(--text) - 2px));
+  pointer-events:none;
+}
+.noLabels .expandedFolder .inlineGrid{transform:translate(-50%,-50%)}
+.inlineApp{pointer-events:auto;display:grid;min-width:0;min-height:0;container-type:size}
+.inlineApp .mini{width:100%;height:100%;border-radius:35%;touch-action:none}
+.screen .tile .inlineApp .mini .symbol{--icon:min(78cqw,78cqh);font-size:calc(.36 * var(--icon))}
+.screen .inlineApp .mini .keys,.screen .inlineApp .mini .youtube{font-size:calc(.36 * var(--icon))}
+.inlineApp .mini[data-lifted]{opacity:.32}
+.expandDots{grid-area:3/3;display:grid;place-items:center}
+.expandDots .iconAnchor{width:78%;aspect-ratio:1;border-radius:50%;color:white;background:#12141c63}
+.expandedFolder .appCount{font-size:clamp(9px,1.29vh,14px)}
+.screen .tile.expandedFolder.combine .expandedFace{outline:4px solid #fffb}
+.screen .tile.expandedFolder.combine .iconAnchor{transform:none;outline:none}
+.screen .slot.chosen .expandedFolder>.tile{transform:none}
+
+.dragBadge .dragLayer{position:absolute;inset:0;transform:translate(calc(-10px * var(--depth)),calc(-4px * var(--depth))) rotate(calc(-8deg * var(--depth)));opacity:.92}
+.dragBadge>b{min-width:24px;text-align:center;font-size:14px;font-weight:600;color:#fff}
+@media(prefers-reduced-motion:reduce){.finderReveal{outline:3px solid #81caff;outline-offset:3px}}
+
+.dropPreview[data-third="row"][data-zone="left"] .dropPane{right:calc(66.667% + 3px)}
+.dropPreview[data-third="row"][data-zone="right"] .dropPane{left:calc(66.667% + 3px)}
+.dropPreview[data-third="row"][data-zone="top"] .dropPane{bottom:calc(66.667% + 3px)}
+.dropPreview[data-third="row"][data-zone="bottom"] .dropPane{top:calc(66.667% + 3px)}
+.dropPreview[data-third] .dropPane span{text-align:center;max-width:95%;align-self:start;margin-top:min(6vh,42px)}
+.dropPreview[data-zone=top] .dropPane span{align-self:center;margin-top:0}
+.dropPreview[data-zone=top] .dropPane{padding-top:60px}
+
+/* The large pane's icon sits opposite the two stacked windows. */
+.symbol.appPair[data-layout]{background:linear-gradient(138deg,#fbfcff,#d4daea)}
+.symbol.appPair[data-layout]>.symbol{width:42%;height:42%;font-size:calc(var(--icon)*.15);left:auto;right:auto;bottom:auto;top:auto}
+.symbol.appPair[data-layout]>.symbol:first-child{left:29%;top:5%}
+.symbol.appPair[data-layout]>.symbol:nth-child(2){left:5%;top:53%}
+.symbol.appPair[data-layout]>.symbol:last-child{left:53%;top:53%}
+.symbol.appPair.axis-y[data-layout="last"]>.symbol:first-child{top:53%}
+.symbol.appPair.axis-y[data-layout="last"]>.symbol:not(:first-child){top:5%}
+.symbol.appPair.axis-x[data-layout="first"]>.symbol:first-child{left:5%;top:29%}
+.symbol.appPair.axis-x[data-layout="first"]>.symbol:nth-child(2){left:53%;top:5%}
+.symbol.appPair.axis-x[data-layout="last"]>.symbol:first-child{left:53%;top:29%}
+.symbol.appPair.axis-x[data-layout="last"]>.symbol:nth-child(2){left:5%;top:5%}
+.symbol.appPair.axis-x[data-layout="last"]>.symbol:last-child{left:5%}
+
+.symbol.native:has(>img[data-white-glyph]){background:white}
+.symbol.native>img[data-white-glyph]{width:78%;height:78%;filter:brightness(0)}
+.appMark:has(>img[data-white-glyph]){background:white;border-radius:26%}
+.appMark:has(>img[data-white-glyph])>img{width:78%;height:78%;filter:brightness(0)}
+
+.bar .mini[data-away]{opacity:.32;transition:opacity .14s}
+.dragBadge.dockLift{will-change:transform;pointer-events:none}
+.dragBadge.dockLift *{pointer-events:none}
+.slot[data-drop-here]>.tile .iconAnchor,.slot[data-drop-here]>.expandedFolder{transform:scale(1.08);transition:transform .14s ease-out;outline:2px solid #ffffffc9;outline-offset:4px;border-radius:28%}
+
+.bar .pinNumber{position:absolute;bottom:-1px;left:-2px;border:1px solid #fff8;min-width:14px;height:14px;padding:0 2px;display:grid;place-items:center;border-radius:5px;color:white;background:#30343b;font-size:10px;font-weight:650;line-height:1;pointer-events:none}
+.dockPopover:has(.pinWindows){display:flex;flex-direction:column;height:calc(100vh - 12px)}
+.dockPopover:has(.pinWindows)>:is(header,button){flex-shrink:0}
+.pinWindows{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8886 transparent}
+.pinWindow{display:flex;align-items:center;height:58px;box-shadow:inset 0 -1px #8882}
+.pinWindow button{flex:1;min-width:0;text-align:left;gap:11px;padding-right:8px;touch-action:pan-y}
+.pinWindow button>span{min-width:0;display:grid;gap:2px}
+.pinWindow strong{font-size:14px;font-weight:500;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.pinWindow small{font-size:12px;opacity:.73}
+.pinWindow svg{flex:none}
+.pinWindow[data-chosen] strong,.pinWindow[data-chosen] svg,.pinWindow .pinSeparate{color:#a3caff}
+[data-theme=light] .pinWindow[data-chosen] strong,[data-theme=light] .pinWindow[data-chosen] svg,[data-theme=light] .pinWindow .pinSeparate{color:#125cc6}
+.pinWindow :is(.pinPlace,.pinSeparate,.pinClose){width:50px;justify-content:center;flex:none;padding:0;position:relative}
+.pinWindow :is(.pinPlace,.pinSeparate,.pinClose):before{content:'';position:absolute;left:0;height:23px;width:1px;background:#8885}
+
+/* Keep shortcut commands reachable in landscape, including multi-window menus. */
+:is(.dockPopover,.edgeActions,.screen .menu.glass) button[data-app-action]{touch-action:pan-y;font-weight:400}
+:is(.dockPopover,.edgeActions,.screen .menu.glass) button[data-app-action]:not(:has(+ [data-app-action])){box-shadow:0 1px #8883;border-radius:12px 12px 0 0}
+.screen .menu.glass button[data-app-action]{gap:14px;padding-inline:14px;min-height:46px}
+.screen .menu.glass button[data-app-action] svg{flex:none}
+.edgeActions:has([data-app-action]),.dockChoices .dockPopover:has([data-app-action]){max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+@media(max-height:520px){
+  .dockPopover:has([data-app-action]){max-height:calc(100vh - 12px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  .dockPopover:has([data-app-action]) .pinWindows{min-height:58px;max-height:232px}
+  .dockPopover:has([data-app-action]):has(.pinWindows){overflow-y:auto}
+  .dockPopover:has([data-app-action])::after{display:none}
+}
+
+.shortcutFooter:empty{display:none}
+.screen .menu .shortcutFooter:not(:empty){display:flex;align-items:stretch;border-top:1px solid #8884;margin-top:3px;padding-top:3px}
+.screen .menu .shortcutFooter button{display:flex;justify-content:center;text-align:center;gap:5px;font-weight:500;border:0;background:transparent;padding:6px;touch-action:pan-y}
+.screen .menu .shortcutFooter:has(button+button) button{height:auto;min-height:66px;flex:1;flex-direction:column;font-size:12px}
+.screen .menu .shortcutFooter button svg{width:20px;height:20px;flex:none}
+.screen .menu .shortcutFooter button:hover,.screen .menu .shortcutFooter button:active{background:#8883}
+
+.screen .menu.glass button[data-app-action],.dockPopover button[data-home-drag]{touch-action:none}
+.symbol.actionSymbol{position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff2b,#00000013),var(--command-tint);color:white;overflow:visible}
+.symbol.actionSymbol>svg{width:58%;height:58%;color:white;fill:none;stroke:currentColor}
+.actionOwner{display:block;position:absolute;right:-3%;bottom:-3%;width:40%;height:40%;border-radius:30%;box-shadow:0 1px 3px #0004;background:white}
+.actionOwner>.symbol{width:100%!important;height:100%!important;box-shadow:none}
+.actionOwner>.symbol>svg{width:68%;height:68%}
+.actionOwner>.symbol.monogram{font-size:0}
+
+.screen .menu .shortcutFooter button{min-width:0;line-height:1.16}
+.screen .menu .shortcutFooter button[data-remove-home]{flex:1.3}
+.screen .menu .shortcutFooter:has(button:nth-child(3)) button{padding-inline:3px;flex:1;overflow-wrap:normal}
+.screen .menu .shortcutFooter:has(button:nth-child(3)) button:last-child{flex:1.24}
+.undoHome{position:absolute;bottom:max(86px,12vh);left:50%;transform:translateX(-50%);z-index:9;
+  display:flex;align-items:center;gap:12px;max-width:94vw;width:max-content;padding:3px 6px 3px 20px;
+  background:#25262bf7;color:white;border-radius:29px;box-shadow:0 4px 20px #0002;font-size:14px}
+.undoHome button{min-height:46px;flex:none;border-radius:24px;padding:0 14px;color:#a4cbff;font-size:14px;font-weight:600;touch-action:manipulation}
+.undoHome button:active{background:#8884}
+[data-theme=light] .undoHome{background:#fffffff7;color:#191a1e}
+[data-theme=light] .undoHome button{color:#105ec6}
+
+.organize .folderBatch{padding:0;gap:8px}
+.folderBatch strong{margin-left:auto;padding-right:8px;font-size:clamp(14px,4vw,18px)}
+.folderBatch button{display:flex;align-items:center;gap:6px}
+.folderBatch button span{display:grid;place-items:center;border:1.5px solid currentColor;border-radius:50%;width:22px;height:22px}
+.folderBatch button[aria-pressed=true] span{background:#2762d8;color:#fff;border-color:transparent}
+.folderBatchActions{display:flex;justify-content:space-evenly;flex:none;gap:4px}
+.folderBatchActions button{flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;font-size:13px;line-height:1.2;padding:4px}
+.folderBatchActions button:disabled{opacity:.4}
+.folderGrid .tile[aria-pressed]{position:relative}
+.folderGrid .tile[aria-pressed=true]{background:#7399ec38;border-radius:17px}
+.folderGrid .tile .drawerMark{top:4px;left:6px}
+
+.dockPopover header:has(.pinInfo){padding-right:0;gap:9px}
+.dockPopover header .pinInfo{flex:none;width:46px;height:44px;padding:0;margin-left:auto;justify-content:center}
+
+.screen .tile[data-folder-join] .iconAnchor{
+  outline:3px solid #fff;outline-offset:4px;border-radius:28%;
+  box-shadow:0 0 0 9px #477ef8a6;transform:scale(1.12);
+}
+.screen .tile[data-folder-join] .iconAnchor::after{
+  content:'+';position:absolute;left:-9px;bottom:-5px;width:24px;height:24px;display:grid;place-items:center;
+  color:#1366d8;background:white;border-radius:50%;font:600 21px/1 "Segoe UI",sans-serif;pointer-events:none;
+}
+
+.screen .menu .shortcutWindows{display:flex;gap:3px;padding-block:4px;border-block:1px solid #8883}
+.screen .menu .shortcutWindows button{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:61px;line-height:1.18;padding:5px 0;font-size:12px;text-align:center;touch-action:pan-y}
+.screen .menu .shortcutWindows button:only-child{flex-direction:row}
+.screen .menu .shortcutPositions header{display:flex;gap:8px;align-items:center;border-bottom:1px solid #8883;font-size:15px}
+.screen .menu .shortcutPositions header button{width:46px;justify-content:center}
+.screen .menu .shortcutPositions button[data-side]{display:flex;gap:14px;align-items:center;justify-content:flex-start;padding-inline:13px;border:0;touch-action:pan-y}
+.screen .menu :is(.shortcutWindows,.shortcutPositions) svg{width:20px;height:20px;flex:none}
+
+.screen .menu.glass .shortcutWindows button{font-weight:500;border:0;background:transparent}
+.screen .menu.glass .shortcutWindows button:is(:hover,:active){background:#8883}
+.screen .menu .shortcutPositions header strong{font-size:15px;line-height:1.25}
+
+.dockSingleMenu:has(>.dockWindowActions){position:absolute;bottom:10px;left:0;right:0}
+@media(max-height:285px){
+  .dockSingleMenu{max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain}
+  .dockSingleMenu .pinWindows{min-height:58px}
+  .dockSingleMenu:after{display:none}
+}
+.dockPopover:has(>.dockWindowActions)>:not(.dockWindowActions){display:none}
+.dockPopover .dockWindowActions header{padding:0 4px;gap:6px}
+.dockPopover .dockWindowActions header button{width:46px;height:46px;flex:none;justify-content:center;padding:0}
+.dockWindowActions [role=group]{display:flex;margin:4px 0;padding-bottom:4px;border-bottom:1px solid #8884}
+.dockWindowActions [role=group] button{height:65px;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:6px;padding:3px 0;font-size:12px}
+.dockWindowActions>button[data-place]{padding:0 8px;gap:10px;justify-content:center;font-size:14px}
+.dockPopover:has(.dockWindowActions){max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain}
+.dockPopover:has(.dockWindowActions):after{display:none}
+.dockChoices .pinWindow button.pinPlace,.dockChoices .pinWindow button.pinClose{width:46px}
+.dockChoices .pinWindow>button:first-child{gap:6px;padding-inline:7px}

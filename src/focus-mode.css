@@ -1,0 +1,42 @@
+.prefApp article:has(.sessionPage){scroll-padding-top:62px}
+.sessionPage{min-inline-size:0;border:0;padding:0;margin:0}
+.sessionPage p,.sessionPage h3{color:var(--sub);margin:10px 13px 13px;line-height:1.45;font-size:13px}
+.sessionPage h3{margin:19px 15px 7px;font-weight:600}
+.sessionPage small{display:block;color:var(--sub);font-size:12px;font-weight:400;margin-top:3px}
+.sessionPage .prefRow small{color:var(--highlight)}
+.sessionTime{text-align:center;padding:16px}
+.sessionAmount,.sessionActions,.sessionPresets{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sessionAmount{padding:3px 2px}
+.sessionAmount strong{font-size:clamp(23px,4vw,32px);font-weight:500;line-height:1.18;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sessionAmount button,.sessionActions button,.sessionPresets button{border-radius:28px;background:var(--hi);min-height:46px}
+.sessionAmount button{width:46px;flex:none}
+.sessionAmount button:disabled{opacity:.35}
+.sessionTime input[type=range]{display:block;width:100%;height:46px;touch-action:none;margin:3px auto;accent-color:var(--highlight);cursor:pointer}
+.sessionPresets button,.sessionActions button{flex:1;padding:0 4px}
+.sessionPresets button{font-size:13px;min-height:44px}
+.sessionPresets{margin-bottom:14px}
+.prefApp .sessionPresets [aria-pressed=true]{color:var(--highlight);background:var(--active);font-weight:600;box-shadow:inset 0 0 0 1px currentColor}
+.sessionActions{margin:14px auto 0;max-width:345px;gap:10px}
+.sessionActions button{font-size:15px;font-weight:600}
+.prefApp .sessionActions button:last-child{color:white;background:#2862ce}
+.sessionTime [data-session=skip],.sessionPage .sessionReset{margin:6px auto 0;min-height:44px;width:100%;color:var(--highlight);font-weight:600}
+.sessionClock{width:min(190px,100%);aspect-ratio:1;margin:auto;border-radius:50%;padding:7px;background:conic-gradient(var(--highlight) var(--progress),var(--hi) 0)}
+.sessionClock>div{border-radius:50%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--soft)}
+.sessionClock strong{font-size:36px;letter-spacing:-.045em;font-variant-numeric:tabular-nums;font-weight:500}
+.sessionClock span{font-weight:600;color:var(--highlight)}
+.prefApp .sessionPage .sessionSwitch[role=switch]{width:100%;min-height:55px;height:auto;padding:12px 15px;gap:12px;text-align:left;line-height:1.35}
+.sessionPage .sessionSwitch[role=switch]:before{display:none}
+.sessionSwitch span:not(.appMark){flex:1;min-width:0;overflow-wrap:anywhere}
+.sessionSwitch i{flex:none}
+.sessionSearch{display:flex;align-items:center;padding:0 6px 0 16px;gap:8px;background:var(--soft);color:var(--sub);border-radius:26px;margin-bottom:12px}
+.sessionSearch input{flex:1;min-width:0;height:48px;user-select:text;background:transparent;border:none;padding:0;font:inherit;color:inherit}
+.sessionSearch input::-webkit-search-cancel-button{display:none}
+.sessionSearch button{width:46px;height:46px}
+.sessionSwitch .appMark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:26%;overflow:hidden}
+.sessionSwitch .appMark>svg{padding:5px;background:var(--hi)}
+.sessionHint{display:flex;align-items:center;background:var(--wash);margin:8px 0 0;border-radius:22px;flex:none;color:var(--detail);font-size:14px}
+.sessionHint button{min-height:48px;gap:9px;padding:0 14px;font-variant-numeric:tabular-nums;border-radius:22px}
+.sessionHint button:first-child{flex:1}
+.sessionHint button span{flex:1;text-align:left}
+.sessionHint button:last-child{width:49px}
+@media(max-width:360px){.sessionTime{padding:12px}.sessionPresets{gap:4px}.sessionPresets button{padding:0 2px;font-size:12px}}

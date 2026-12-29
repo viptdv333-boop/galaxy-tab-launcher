@@ -1,0 +1,32 @@
+.recordChip,.recordNotice,.recordNotice button,.recordGlyph{display:flex;align-items:center}
+.recordChip,.recordNotice time{font-variant-numeric:tabular-nums}
+.status .recordChip{
+  flex:none;border-radius:20px;gap:4px;background:#c62a3f;color:#fff;text-shadow:none;
+  padding:2px 8px;line-height:1.25;font-weight:600;margin-top:-2px
+}
+.status .recordChip[data-paused=true]{background:#594050}
+.status .leftPull:has(.recordChip){white-space:nowrap;overflow:hidden}
+.status .leftPull:has(.recordChip) .statusApps{flex-shrink:1;justify-content:start}
+@media(max-width:640px){.status .leftPull:has(.recordChip) .statusDay{display:none}}
+@media(max-width:390px){.status .leftPull:has(.recordChip) .statusApps{display:none}}
+.inbox .recordNotice{
+  background:var(--card);border-radius:22px;padding:10px 11px 10px 14px;
+  flex-wrap:wrap;gap:7px;margin-bottom:9px;touch-action:pan-y
+}
+.recordNotice div{flex:1;min-width:0;display:grid;gap:3px}
+.recordNotice strong{font-size:15px;line-height:1.22;font-weight:600;overflow-wrap:anywhere}
+.recordNotice div span{font-size:13px;opacity:.85}
+.recordNotice .recordGlyph{
+  justify-content:center;width:35px;height:35px;border-radius:50%;background:#d8293e;color:#fff;margin-right:4px
+}
+.recordNotice[data-paused=true] .recordGlyph{background:#765969}
+.inbox .recordNotice button{
+  justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--wash);touch-action:pan-y
+}
+.inbox .recordNotice button:last-of-type{color:#ff9f9f}
+[data-theme=light] .inbox .recordNotice button:last-of-type{color:#bd2034}
+.inbox .recordNotice button:active{background:var(--picked)}
+.inbox .recordNotice button:disabled{opacity:.5}
+.recordNotice small{width:100%;padding:3px 5px}
+.recordNotice+.noticeEmpty{min-height:108px}
+@media(max-width:350px){.inbox .recordNotice{padding:9px;gap:5px}.recordNotice .recordGlyph{margin:0}}

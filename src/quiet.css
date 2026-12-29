@@ -1,0 +1,41 @@
+.quietPage{--soft:var(--wash,#88889820);--highlight:#a7ceff;--opaque:#30303a;--sub:#c8c8d2;font-size:15px;text-align:left;touch-action:pan-y;scrollbar-width:none}
+[data-theme=light] .quietPage{--highlight:#155ac8;--opaque:#f6f6fa;--sub:#626572}
+.quietPage header{display:flex;align-items:center;gap:4px;min-height:56px;position:sticky;top:0;background:var(--opaque);z-index:2}
+.quietPage header button{width:44px;height:44px;color:var(--highlight)}
+.quietPage header strong{font-size:18px;font-weight:600}
+.quietPage p{margin:9px 12px 14px;font-size:13px;line-height:1.4;color:var(--sub)}
+.quietPage h3{margin:16px 12px 8px;font-size:14px;font-weight:600;color:var(--sub)}
+.quietGroup,.quietPage input,.quietTimes{background:var(--soft);border-radius:21px;overflow:hidden}
+.quietGroup button,.quietPage .quietSystem{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;padding:12px 14px;min-height:52px;text-align:left;font-size:15px;line-height:1.35;border-radius:0}
+.quietGroup>*+*{border-top:1px solid #89899728}
+.quietGroup button span:not(.appMark){min-width:0;flex:1;overflow-wrap:anywhere}
+.quietGroup button small{display:block;font-size:12px;margin-top:3px;color:var(--highlight)}
+.quietPage .quietSystem{color:var(--highlight);font-size:14px;margin-top:5px;border-radius:22px}
+.quietPage .quietSystem svg:last-child{margin-left:auto}
+.quietPage svg,.quick.glass .quietPage svg{height:21px;width:21px;flex:none}
+.quietGroup button[aria-checked] i:last-child{display:block;width:42px;height:24px;padding:3px;border-radius:32px;background:#85858f;flex:none}
+.quietGroup button[aria-checked] i:last-child:before{display:block;content:'';background:white;width:18px;height:18px;border-radius:50%;transition:transform .15s}
+.quietGroup button[aria-checked=true] i:last-child,.quietDays button[aria-pressed=true],.quietPlan footer button:last-child{color:white;background:#2266d5}
+.quietGroup button[aria-checked=true] i:last-child:before{transform:translateX(18px)}
+.quietMain button{font-weight:600;font-size:17px;min-height:62px}
+.quietMain button[aria-checked=true]{color:var(--highlight);background:#498aff29}
+.quietRule,.quietDays,.quietPlan footer,.quietTimes,.quietTimes>div>div{display:flex;align-items:center}
+.quietRule button:first-child{flex:1;min-width:0}
+.quietRule button:last-child{width:70px;min-height:64px}
+.quietPage input{padding:0 16px;height:48px;color:inherit;width:100%;margin:8px 0 12px;font-size:16px}
+.quietDays{gap:3px;justify-content:space-between}
+.quietDays button{height:44px;flex:1;max-width:44px;border-radius:50%;background:var(--soft)}
+.quietTimes{margin-top:14px;justify-content:space-around;text-align:center;padding:14px 4px 10px;gap:6px}
+.quietTimes>div{width:47%}
+.quietTimes>div>div{position:relative;margin-top:6px}
+.quietTimes>div>div:before{content:'';position:absolute;inset:44px 0;border-radius:13px;background:#498aff29;pointer-events:none}
+.quietWheel{flex:1;overflow-y:auto;height:132px;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;padding:44px 0;mask-image:linear-gradient(transparent,black 33%,black 67%,transparent)}
+.quietWheel button{width:100%;height:44px;scroll-snap-align:center;font-size:23px;line-height:1;font-variant-numeric:tabular-nums}
+.quietWheel button[aria-pressed=true]{font-weight:600;color:var(--highlight)}
+.quietPlan footer{gap:12px;padding:8px}
+.quietPlan footer button{min-height:46px;min-width:48px;border-radius:24px;background:var(--soft)}
+.quietPlan footer button:last-child{flex:1}
+.quietHint{margin:8px 0 0;padding:11px 15px;display:flex;justify-content:flex-start;gap:8px;background:var(--wash);color:var(--detail);border-radius:20px;width:100%;font-size:14px;min-height:46px;flex-shrink:0}
+.inbox.glass .quietPage{min-height:0;overflow-y:auto;padding-bottom:8px}
+.inbox.glass:has(.quietPage){background:var(--opaque,#30303a)}
+[data-theme=light] .inbox.glass:has(.quietPage){background:#f6f6fa}

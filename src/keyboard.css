@@ -1,0 +1,138 @@
+.tabKeys{--keybg:#44444a;--accent:#8dbeff;--base:#26262b;--action:#37373e;--held:#616168;--gap:clamp(5px,.6vw,10px);position:fixed;left:0;z-index:2147483600;background:var(--base);color:#f9f9fd;touch-action:none;user-select:none;box-shadow:0 -1px 0 #0002,0 -8px 30px #0002;display:flex;flex-direction:column;gap:2px;padding:0 1.1% 7px;animation:showKeys .16s cubic-bezier(.2,.75,.25,1);font:500 clamp(17px,1.8vw,25px)/1 'Segoe UI Variable Text','Segoe UI',sans-serif;overflow:hidden;color-scheme:dark}
+@keyframes showKeys{from{transform:translateY(26px);opacity:.6}}
+[data-theme=light] .tabKeys{--keybg:#fff;--accent:#085ec4;--base:#dadbe1;--action:#c4c5cc;--held:#aaaeb6;color:#171719;color-scheme:light}
+.tabKeys .keyTools{display:flex;align-items:center;justify-content:space-evenly;gap:4px;height:40px;flex:none;max-height:18%}
+.tabKeys button{border:0;box-shadow:0 1px 1px #0002;flex:1;min-width:0;height:100%;background:var(--keybg);border-radius:9px;touch-action:none;transition:none;line-height:1.05}
+.tabKeys button svg{width:22px;height:22px;pointer-events:none;flex:none;stroke-width:1.85}
+.tabKeys .keyTools button{max-width:65px;background:none;box-shadow:none;border-radius:24px}
+.tabKeys .keysBody{display:grid;grid-template-rows:repeat(var(--keyRows),minmax(0,1fr));flex:1;min-height:0;row-gap:5px}
+.tabKeys .keyLine{display:flex;justify-content:center;gap:var(--gap);min-height:0;align-items:center}
+.tabKeys .keyLine.keysRow-1{font-size:.87em}
+.tabKeys .keyLine.keysRow1{padding-inline:3.6%}
+.tabKeys .keysAction{background:var(--action);font-size:.82em;flex-grow:1.46}
+.tabKeys button[aria-pressed=true]{color:var(--accent);background:var(--action)}
+.tabKeys .keysEnter,.tabKeys .keysAction[aria-label="Завершить ввод"]{color:white;background:#2468d9;flex-grow:1.94}
+.tabKeys .keysSpace{flex-grow:5.8;font-size:clamp(12px,1.13vw,16px);font-weight:400;justify-content:space-between;padding:0 6%;color:inherit;gap:1px}
+.tabKeys .keysSpace svg{width:16px;opacity:.58}
+.tabKeys.splitKeys .keyLine i{width:min(19vw,260px);flex:none}
+.tabKeys.splitKeys .keysRow1 i{width:min(21vw,280px)}
+.tabKeys.splitKeys .keysSpace{flex-grow:2.8;padding:0 2%}
+.tabKeys.floatingKeys{padding:1px 7px 9px;border-radius:19px;box-shadow:0 6px 32px #0006,0 0 0 1px #9994}
+.tabKeys .keysDrag{color:var(--accent);cursor:grab}
+.tabKeys .keysDrag svg{width:29px}
+.tabKeys .keyOptions{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;width:min(100%,600px);align-self:center;font-size:15px}
+.tabKeys .keyOptions>div{display:flex;gap:7px;justify-content:center;max-height:106px;flex:1;min-height:0}
+.tabKeys .keyOptions>div:last-child{max-height:52px}
+.tabKeys .keyOptions button{flex-direction:column;border-radius:16px;font-size:inherit}
+.tabKeys .keyOptions button[aria-pressed=true]{color:#fff;background:#236bdc}
+.tabKeys .keyOptions>div:last-child button:first-child{flex-grow:2}
+.tabKeys button:active:not(:disabled){background:var(--held);transform:none}
+.tabKeys.thinKeys{--gap:3px;font-size:17px;padding-inline:5px}
+.tabKeys.thinKeys .keysSpace{padding:0 4px}
+.tabKeys.thinKeys .keysSpace svg{width:12px}
+.tabKeys.thinKeys .keyOptions{font-size:12px}
+.tabKeys.thinKeys .keyLine button{border-radius:6px}
+.tabKeys.thinKeys .keyLine button svg:not(.keysSpace svg){width:18px}
+[data-touch-keys=fixed] .screen .overlay.apps .catalog{top:4vh;bottom:calc(var(--keyH) + 8px);padding-block:8px}
+[data-touch-keys=fixed] .prefApp,[data-touch-keys=fixed] .shadeBody,[data-touch-keys=fixed] .shotUI{height:calc(100dvh - var(--keyH))}
+[data-touch-keys=fixed] .prefApp .prefSearch{flex:none}
+[data-touch-keys=fixed] .prefApp .prefScroll{min-height:0}
+[data-touch-keys=fixed] .screen .overlay :is(.quickSub,.inbox){max-height:calc(100dvh - var(--keyH) - var(--height) - 15px)}
+[data-touch-keys=fixed] .screen .overlay :is(.quickSub,.inbox),[data-touch-keys=fixed] .prefApp article{scroll-padding-top:58px}
+[data-touch-keys=fixed] .shotSheet{padding-block:53px 12px}
+[data-touch-keys=fixed] .edgeSheet{max-height:calc(100dvh - var(--keyH) - 16px);align-self:flex-start}
+[data-touch-keys=fixed] .dockFolder{bottom:var(--keyH)}
+[data-touch-keys=fixed] .dockFolder .organize{max-height:calc(100dvh - var(--keyH) - 16px)}
+@media(max-height:380px){.tabKeys{padding-bottom:3px}.tabKeys .keysBody{row-gap:2px}.tabKeys .keyTools svg{height:16px}}
+@media(prefers-reduced-motion:reduce){.tabKeys{animation:none}}
+
+[data-touch-keys=fixed] .screen .folderCover{bottom:calc(var(--keyH) + var(--height))}
+[data-touch-keys=fixed] .screen .folderCover .organize{max-height:calc(100dvh - var(--keyH) - var(--height) - 14px)}
+.tabKeys .keyOptions strong{text-align:center;font-weight:600;font-size:15px}
+.tabKeys .keyOptions>div:only-child{max-height:102px}
+.tabKeys .keyOptions>div:only-child button:first-child{flex-grow:1}
+
+.windowKeys body{background:#26262b}
+.windowKeys[data-theme=light] body{background:#dadbe1}
+.windowKeys .tabKeys{animation:none;box-shadow:none}
+.windowKeys .tabKeys.floatingKeys{border-radius:0}
+:root.edgeMode .bar .key.dockTyping{position:absolute;left:1vw;width:46px;height:100%;color:inherit;touch-action:none}
+:root.edgeMode .bar.navLeft .key.dockTyping{right:1vw;left:auto}
+:root.edgeMode.onDesktop .bar .key.dockTyping{display:none}
+/* Keep the same tap targets when the keyboard shortcut disappears on Home. */
+:root.edgeMode .bar:has(.dockTyping) .shortcuts{--available:min(55vw,calc(94vw - 366px));left:calc(32% + 22px)}
+:root.edgeMode .bar.navLeft:has(.dockTyping) .shortcuts{right:calc(32% + 22px);left:auto}
+@media(max-width:940px){
+  :root.edgeMode .bar:has(.dockTyping) .shortcuts{left:calc(2vw + 47px);--available:calc(96vw - 377px)}
+  :root.edgeMode .bar.navLeft:has(.dockTyping) .shortcuts{right:calc(2vw + 47px);left:auto}
+}
+@media(max-width:600px){
+  :root.edgeMode .bar:has(.dockTyping) .shortcuts{--available:calc(96vw - 265px)}
+}
+
+.tabKeys .keysEditor{display:grid;flex:1;min-height:0;grid-template-rows:1fr 3fr 1fr;gap:5px;width:100%;max-width:1050px;align-self:center;font-size:15px}
+.keysEditor>div{display:flex;min-height:0;gap:var(--gap)}
+.tabKeys .keysEditor button{gap:9px;min-height:0}
+.tabKeys .keysEditor button:active{background:var(--held)}
+.tabKeys .editPad{background:var(--action);border-radius:15px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--accent);flex:1;touch-action:none}
+.tabKeys .editPad svg{width:32px;height:32px;stroke-width:1.6}
+.tabKeys .editArrows{flex:1;display:grid;grid-template-columns:1fr minmax(92px,1.1fr) 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px var(--gap)}
+.editArrows .edit-down{grid-area:3/2}
+.editArrows .edit-up{grid-area:1/2}
+.editArrows .edit-left{grid-area:2/1}
+.editArrows .edit-right{grid-area:2/3}
+.editArrows .editSelect{grid-area:2/2;font-size:14px}
+.tabKeys .editArrows .editSelect[aria-pressed=true]{background:#2868d9;color:white}
+.tabKeys .editBottom button{background:var(--action)}
+.tabKeys .editBottom button:first-child{background:#2868d9;color:white}
+.tabKeys.thinKeys .keysEditor{font-size:12px;gap:3px}
+.tabKeys.thinKeys .editCommands button{gap:2px;flex-direction:column}
+.tabKeys.thinKeys .editCommands svg{width:18px;height:18px}
+.tabKeys.thinKeys .editArrows{flex:1.52;grid-template-columns:1fr 82px 1fr;gap:3px}
+.tabKeys.thinKeys .editSelect{font-size:12px}
+.tabKeys .keysEditor:has(.editSelect[aria-pressed=true]) .editPad{background:#397aca38}
+@media(max-height:252px){.windowKeys .thinKeys .editCommands button span{display:none}}
+@media(max-width:355px){.tabKeys .editCommands button span{display:none}.tabKeys.thinKeys .editPad{flex:.65}}
+@media(max-height:320px){.tabKeys:not(.windowKeys .tabKeys) .editCommands button span{display:none}}
+
+.tabKeys button:is([data-symbol],[data-preview]){position:relative}
+.tabKeys button[data-symbol]::before{content:attr(data-symbol);position:absolute;right:7%;top:3%;font-size:.5em;opacity:.7;pointer-events:none}
+.tabKeys button:is([data-alt-open],[data-preview]){z-index:2}
+.tabKeys button:is([data-alt-open],[data-preview])::after{content:attr(data-preview);position:absolute;bottom:90%;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:10px;color:white;background:#2468d9;line-height:1.2;font-size:22px;pointer-events:none}
+
+.tabKeys button[data-alt-open]::after{content:attr(data-alt-open)}
+.tabKeys .keyLine button:is([data-alt-open],[data-preview]):first-child::after{left:0;transform:none}
+.tabKeys .keyLine button:is([data-alt-open],[data-preview]):last-child::after{right:0;left:auto;transform:none}
+@media(max-height:230px){.windowKeys .tabKeys button:is([data-alt-open],[data-preview])::after{font-size:16px;padding-block:1px}}
+
+.tabKeys button:has(.keyStrip)::after{display:none}
+.tabKeys .keyStrip{display:flex;position:absolute;bottom:96%;padding:4px 0;background:var(--action);box-shadow:0 4px 12px #0005,0 0 0 1px #8886;border-radius:14px;pointer-events:none}
+.tabKeys .keyStrip span{display:grid;place-items:center;flex:1;height:42px;font-size:22px;border-radius:10px}
+.tabKeys .keyStrip .chosen{background:#2468d9;color:#fff}
+.tabKeys .keysRow0:first-child .keyStrip span{height:32px}
+@media(max-height:255px){.windowKeys .tabKeys .keysRow0:first-child .keyStrip span{height:23px;font-size:17px}}
+
+/* Extended desktop only. Reserve the outer edge for the two touch controls. */
+:root.edgeMode .bar .key.dockPad{position:absolute;left:calc(1vw + 48px);width:46px;height:100%;touch-action:none}
+:root.edgeMode.onDesktop .bar .key.dockPad{left:1vw}
+:root.edgeMode .bar.navLeft .key.dockPad{left:auto;right:calc(1vw + 48px)}
+:root.edgeMode.onDesktop .bar.navLeft .key.dockPad{right:1vw}
+:root.edgeMode:not(.onDesktop) .bar:has(.dockPad) .shortcuts{--available:min(calc(55vw - 48px),calc(94vw - 414px));left:calc(32% + 46px)}
+:root.edgeMode:not(.onDesktop) .bar.navLeft:has(.dockPad) .shortcuts{right:calc(32% + 46px);left:auto}
+@media(max-width:940px){
+  :root.edgeMode:not(.onDesktop) .bar:has(.dockPad) .shortcuts{left:calc(2vw + 95px);--available:calc(96vw - 425px)}
+  :root.edgeMode:not(.onDesktop) .bar.navLeft:has(.dockPad) .shortcuts{right:calc(2vw + 95px);left:auto}
+}
+@media(max-width:600px){
+  :root.edgeMode:not(.onDesktop) .bar:has(.dockPad) .shortcuts{--available:calc(96vw - 313px)}
+}
+.tabKeys .keyClips{display:flex;flex:1;min-height:0;flex-direction:column;gap:5px;font-size:15px}
+.tabKeys .clipActions,.tabKeys .clipList>div{display:flex;gap:5px;min-height:30px}
+.tabKeys .clipActions{height:32px;flex:none}
+.tabKeys .clipList{overflow:auto;flex:1;min-height:0;touch-action:pan-y}
+.tabKeys .clipList>div{height:36px;margin-bottom:4px}
+.tabKeys .keyClips button{background:var(--action);font-size:inherit;padding:4px 8px}
+.tabKeys .clipList button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;flex:1}
+.tabKeys .clipList button:last-child,.tabKeys .clipActions button[aria-label]{flex:none;width:38px}
+.tabKeys .keySuggestions{display:flex;height:28px;flex:none;gap:4px;overflow:hidden;font-size:14px}
+.tabKeys .keySuggestions button{background:var(--action);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

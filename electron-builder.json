@@ -1,0 +1,47 @@
+{
+  "appId": "local.galaxytab.launcher",
+  "productName": "Galaxy Tab Launcher",
+  "afterPack": "./shell/after-pack.cjs",
+  "directories": {
+    "output": "release"
+  },
+  "extraFiles": [
+    { "from": "shell/GalaxyShell.exe", "to": "GalaxyShell.exe" }
+  ],
+  "files": [
+    "electron/**/*.cjs",
+    "electron/**/*.png",
+    "src/**/*.mjs",
+    "dist/**/*",
+    "native/**/*.exe",
+    "native/**/*.dll",
+    "package.json",
+    "!**/*.bak",
+    "!**/*.cs",
+    "!native/**/Verify*.exe",
+    "!native/TabletPanel.next.exe",
+    "!native/**/*backup*.exe",
+    "!native/**/*before-*.exe",
+    "!native/**/*test*.exe"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64",
+          "arm64"
+        ]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "displayLanguageSelector": true,
+    "installerLanguages": ["en_US", "ru_RU", "fr_FR", "de_DE", "zh_CN", "it_IT", "mn_MN", "es_ES", "tr_TR"],
+    "allowToChangeInstallationDirectory": true,
+    "artifactName": "${productName} Setup ${version}-${arch}.${ext}",
+    "include": "shell/installer.nsh"
+  },
+  "asar": false
+}

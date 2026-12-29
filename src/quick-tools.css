@@ -1,0 +1,201 @@
+.quick.glass,.quickCompact{--soft:#ffffff16;--highlight:#a7ceff;--active:#4d88ff39;--opaque:#30303a;--sub:#c8c8d2}
+[data-theme=light] :is(.quick.glass,.quickCompact){--soft:#2326470d;--highlight:#155ac8;--active:#276bff1b;--opaque:#f6f6fa;--sub:#626572}
+.quick.glass .radios{grid-template-columns:repeat(2,minmax(0,1fr))}
+.radios .key{flex:none}
+.radios button.radioName{flex-direction:column;min-width:0;gap:2px;align-items:flex-start;padding-left:9px;touch-action:pan-y}
+.radioName strong,.radioName span{display:block;max-width:100%;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-weight:500}
+.radioName span{font-size:11px;color:var(--sub)}
+.quick.glass .switches button.key,.radios button.key{touch-action:pan-y}
+.quickCompact{display:flex;justify-content:space-evenly;gap:5px;align-items:center;margin-top:12px;flex:none}
+.quickCompact .key{background:var(--soft);border-radius:50%;width:clamp(42px,12vw,50px);height:clamp(42px,12vw,50px)}
+.quickCompact .key.on{background:white;color:#292934}
+[data-theme=light] .quickCompact .key.on{background:#2968d6;color:white}
+.quickCompact .key svg{width:22px;height:22px}
+.quick.glass.quickSub{background:var(--opaque);font-size:14px;padding:0 12px 10px;scrollbar-width:none}
+.quickSub header{position:sticky;top:0;z-index:2;background:var(--opaque);height:60px;padding:0 6px}
+.quickSub header strong{font-size:19px;font-weight:600}
+.quickSub header button,.quickSub .doneRadio,.resetTools{min-height:44px;min-width:44px;color:var(--highlight);font-weight:600;font-size:15px;border-radius:24px}
+.quickSub .finishEdit{padding:0 10px}
+.quickSub h3{font-weight:600;font-size:14px;margin:18px 8px 9px}
+.quickSub p{margin:7px 8px 10px;line-height:1.4;color:var(--sub);font-size:13px}
+.quick.glass.quickSub .pairMode{margin-top:8px}
+.quickSub .pairMode button{min-height:44px}
+.quick.glass .panelEditor .switches{padding:9px;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft)}
+.toolSlot{position:relative;width:100%;height:88px}
+.toolSlot button[data-tool]{flex-direction:column;width:100%;height:100%;justify-content:flex-start;gap:5px;padding:8px 0 0;touch-action:none;font-size:11px;line-height:1.1;border-radius:16px}
+.toolSlot.marked button[data-tool]{background:var(--active);outline:1px solid var(--highlight)}
+.quick.glass .toolSlot button[data-tool] svg,.floatingTool svg{width:42px;height:42px;border-radius:50%;padding:9px;background:var(--soft)}
+.toolSlot button[data-tool] span{overflow-wrap:anywhere;max-width:100%}
+.quick.glass button.minusTool{position:absolute;right:-4px;top:-3px;width:35px;height:35px;border-radius:50%;touch-action:manipulation}
+.quick.glass button.minusTool svg{background:#e95858;color:white;border-radius:50%;padding:1px;width:19px;height:19px;stroke-width:2.7}
+.panelEditor .availableTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.availableTools button{min-height:54px;justify-content:flex-start;background:var(--soft);padding:5px 10px;text-align:left;border-radius:18px;font-size:13px}
+.quick.glass .availableTools button svg{width:20px;height:20px;flex:none}
+.quick.glass .availableTools button svg:last-child{margin-left:auto;color:var(--highlight)}
+.floatingTool{position:fixed;transform:translate(-50%,-60%);background:#266bdd;color:white;border-radius:50%;z-index:10;display:grid;place-items:center;pointer-events:none;box-shadow:0 4px 16px #0003}
+.resetTools,.doneRadio{width:100%;margin-top:8px}
+.radioActions{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:8px;position:relative}
+.radioActions .doneRadio{margin:0;min-height:48px}
+.radioActions:after{content:"";position:absolute;left:50%;top:30%;height:40%;width:1px;background:currentColor;opacity:.22;pointer-events:none}
+.radioToggle,.radioRows button,.systemRadio{display:flex;gap:14px;align-items:center;justify-content:flex-start;min-height:58px;width:100%;border-radius:22px;background:var(--soft);padding:10px 15px;text-align:left}
+.quick.glass :is(.radioRows,.radioPage) svg{width:22px;height:22px;flex-shrink:0}
+.radioToggle{font-size:16px;font-weight:600}
+.radioToggle[aria-checked=true]{color:var(--highlight);background:var(--active)}
+.radioToggle i{display:block;width:44px;padding:3px;height:26px;border-radius:17px;margin-left:auto;background:#83838d}
+.radioToggle i:before{display:block;content:"";width:20px;height:20px;background:white;border-radius:50%;transition:transform .16s}
+.radioToggle[aria-checked=true] i{background:#2968d6}
+.radioToggle[aria-checked=true] i:before{transform:translateX(18px)}
+.radioRows{border-radius:23px;background:var(--soft);overflow:hidden}
+.radioRows button{background:none;border-radius:0;min-height:64px}
+.radioRows button+button{border-top:1px solid #8882}
+.radioRows span{flex:1;min-width:0}
+.radioRows strong,.radioRows small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:500}
+.radioRows small{font-size:12px;color:var(--sub);margin-top:3px}
+.radioRows button:has(.lucide-check){color:var(--highlight)}
+.systemRadio{color:var(--highlight);margin-top:12px}
+.confirmWifi{background:var(--soft);padding:20px 16px;border-radius:22px;margin-top:14px;overflow-wrap:anywhere}
+.confirmWifi strong{font-size:17px}
+.confirmWifi p{margin:12px 0}
+.confirmWifi>div{display:flex;gap:8px}
+.confirmWifi button{height:46px;flex:1;background:var(--soft);border-radius:24px}
+.confirmWifi button:last-child{background:#2968d6;color:white}
+@media(max-width:370px){.quick.glass .radios>div{padding:4px}.radioName span{font-size:10px}.panelEditor .availableTools{grid-template-columns:1fr}}
+
+.quickSections{display:flex;flex-direction:column}
+.quickSections>*{flex:none;min-width:0}
+@media(max-height:650px){.quick.glass .quickSections .links{gap:5px}.quick.glass .quickSections .switches{padding:7px 10px;row-gap:8px}.quick.glass .quickSections>*{margin-top:5px}}
+
+.quick.glass.quickSub{scroll-padding-top:68px;scroll-padding-bottom:8px}
+
+/* Fit the full shade above the tablet dock, keeping the touch targets intact. */
+@media(max-height:790px){
+  section.quick.glass:not(.quickSub){padding-block:9px 8px;scrollbar-width:none}
+  .quick.glass .quickSections>*{margin-top:5px}
+  .quick.glass .quickSections .switches{row-gap:9px;padding-block:7px}
+  .quick.glass .quickSections .slider{padding-block:1px}
+  .quick.glass .quickSections .radios>div{padding-block:4px}
+  .quick.glass .quickSections .links{row-gap:5px}
+  .quick.glass .quickSections .links button{min-height:39px}
+  .quick.glass .quickSections .mediaStrip{padding-block:1px}
+}
+@media(max-height:655px),(min-width:540px) and (max-height:765px){
+  .quick.glass .quickSections>*{margin-top:3px}
+  .quick.glass .quickSections .links{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .quick.glass .quickSections .links button{flex-direction:column;gap:3px;font-size:10.5px;padding:6px 1px;border-radius:19px}
+}
+
+.deskSwitch .deskRestore{font-size:14px;gap:6px}
+.deskSwitch .deskRestore i{flex:none}
+.deskSwitch .radioRows button{min-height:54px}
+.deskSwitch h3{margin-top:12px}
+.deskSwitch p{line-height:1.32}
+.deskSwitch .doneRadio{margin-top:0}
+@media(max-height:700px){
+  .deskSwitch .radioRows button{min-height:48px;padding-block:6px}
+  .deskSwitch .radioToggle{min-height:52px}
+  .deskSwitch p{font-size:12px;margin-block:6px}
+}
+
+.radioToggle.multiPref i{flex:none}
+.radioToggle.multiPref small{display:block;margin-top:5px;opacity:.8;font-weight:400;font-size:13px;line-height:1.36}
+.deskSwitch .multiPref+.multiPref{margin-top:8px}
+.homePrefs>.multiPref{border-radius:0}
+.homePrefs>.multiPref[aria-checked=true]{background:#4779ef24;color:inherit}
+
+.hotspotPage>p{margin:10px 16px 16px;color:var(--sub);font-size:14px;line-height:1.45}
+.hotspotPage .systemRadio svg:last-child{margin-left:auto}
+.quick .switches [aria-busy=true]{position:relative}
+.quick .switches [aria-busy=true]::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid var(--highlight);border-right-color:transparent;animation:waitingHotspot .85s linear infinite}
+@keyframes waitingHotspot{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.quick .switches [aria-busy=true]::after{animation:none}}
+
+.quick.glass :is(.quickSections,.panelEditor) .switches{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;place-items:center
+}
+.quick.glass .quickSections .switches{column-gap:0}
+@media(max-width:360px){.quick.glass .quickSections .switches{padding-inline:3px}}
+
+.deskSwitch .dexOptions{margin-top:12px}
+.deskSwitch :is(.dexOptions,.dexChoices) strong{white-space:normal;line-height:1.25}
+.deskSwitch .dexOptions button,.dexChoices button{gap:11px}
+.deskSwitch .dexOptions small{color:var(--highlight)}
+.deskSwitch .dexChoices button{min-height:60px}
+.deskSwitch .dexChoices p[role=alert],.deskAction p[role=alert]{color:#ee664d}
+.homePrefs .deskAction{flex:none;--soft:#83839120;--highlight:#a7ceff}
+[data-theme=light] .homePrefs .deskAction{--highlight:#155ac8}
+.homePrefs>.multiPref:has(+.deskTips){border-radius:0 0 20px 20px}
+.homePrefs .deskAction h3,.homePrefs .deskAction p{font-size:14px;margin:18px 12px 9px;font-weight:500;opacity:.85;text-align:left}
+.homePrefs .deskAction p{margin-top:9px;line-height:1.35;font-weight:400}
+.homePrefs .dexChoices strong{white-space:normal}
+
+.quick.glass .addQuickApp,.quickAppList>button,.replaceQuickApp,.quickAppSearch{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;background:var(--soft);border-radius:20px;padding:8px 14px}
+.quick.glass .addQuickApp{color:var(--highlight);font-size:15px;font-weight:600}
+.quickAppList>button{margin-top:3px;justify-content:flex-start;text-align:left}
+.quickAppList>button>span:last-of-type,.replaceQuickApp strong{flex:1;overflow-wrap:anywhere}
+.quickAppList>button>svg{color:var(--highlight);flex:none}
+.quickAppSearch{margin-bottom:10px;position:sticky;top:60px;z-index:1;background:var(--opaque);border:1px solid var(--soft);padding-block:3px}
+.quickAppSearch input{min-width:0;flex:1;font:inherit;color:inherit;background:none;border:0;min-height:44px;outline:none}
+.quickAppSearch:focus-within{border-color:var(--highlight)}
+.quickAppSearch button{width:44px;height:44px}
+.quick.glass .symbol,.floatingTool .symbol{--icon:34px;width:var(--icon);height:var(--icon);color:white;font-size:13px}
+.quick.glass .symbol svg,.quick.glass .toolSlot button[data-tool] .symbol svg,.floatingTool .symbol svg{width:64%;height:64%;background:none;padding:0;border-radius:0}
+.quick.glass .toolSlot .symbol{margin:4px 0}
+.quick.glass .toolSlot button[data-tool]>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}
+
+.deskTips{flex:none;text-align:left;margin:12px 0 4px;border-radius:20px;background:#80809119;overflow:hidden}
+.deskTips summary,.deskTips>div{display:flex;align-items:center;gap:14px;padding:12px 16px;font-size:16px;font-weight:500}
+.deskTips summary{min-height:54px;list-style:none;cursor:pointer;justify-content:space-between;touch-action:pan-y}
+.deskTips summary:active{background:#80809130}
+.deskTips summary svg{flex:none;transition:transform .2s}
+.deskTips[open] summary svg{transform:rotate(90deg)}
+.deskTips>div{border-top:1px solid #82899735;font-size:15px}
+.deskTips>div svg{flex:none;width:clamp(40px,12vw,60px);color:#96beff}
+[data-theme=light] .deskTips>div svg{color:#235dd6}
+.deskTips>div small{display:block;opacity:.82;font-size:13px;font-weight:400;line-height:1.4;margin-top:4px}
+
+.screen .wLibrary.multiSheet{overflow:hidden}
+.multiScroll{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;border-radius:20px}
+.multiScroll .deskTips{scroll-margin-top:0}
+
+.homePrefs .dexLinks{flex:none;margin:12px 0 0;background:#85859120;border-radius:20px;overflow:hidden}
+.homePrefs .dexLinks>button{gap:12px;min-height:65px;width:100%;padding:12px 15px;justify-content:flex-start}
+.homePrefs .dexLinks button span{flex:1;text-align:left;min-width:0}
+.homePrefs .dexLinks button strong{font-size:15px;font-weight:500;white-space:normal}
+.homePrefs .dexLinks button small,.deskSwitch .dexOptions button small{white-space:normal;line-height:1.32}
+.homePrefs .dexLinks button small{display:block;opacity:.8;font-size:13px;margin-top:3px}
+.homePrefs .dexLinks button svg{width:20px;flex:none}
+
+.multiLine{display:flex;align-items:stretch;background:#83839120;border-block:1px solid #90909b25;flex:none}
+.multiLine>button.cornerDetail{flex:1;min-width:0;padding:12px 8px 12px 16px;text-align:left;gap:6px;font-size:16px;font-weight:600}
+.multiLine .cornerDetail span{flex:1}
+.multiLine small{font-size:13px;display:block;opacity:.8;margin-top:5px;font-weight:400;line-height:1.36}
+.multiLine svg{flex:none;opacity:.7}
+.multiLine[data-active=true]{background:#4779ef24}
+.multiLine>.radioToggle.multiPref{width:76px;padding:0 16px;flex:none;background:none;position:relative}
+.multiLine>.multiPref:before{content:'';position:absolute;left:0;top:50%;height:25px;margin-top:-12px;border-left:1px solid #8886}
+.deskSwitch .multiLine{margin:8px 0;background:var(--soft);border-radius:22px;border:none}
+.deskSwitch .multiLine[data-active=true]{background:var(--active);color:var(--highlight)}
+.cornerArea{--cornerBlue:var(--pal-primary,#4689f3);text-align:left}
+.cornerArea .radioToggle{background:#8882;padding:12px 18px}
+.cornerArea .radioToggle[aria-checked=true]{background:#4779ef24;color:inherit}
+.cornerDemo{margin:20px 0 0;display:flex;justify-content:center}
+.cornerArea [data-enabled=false]{opacity:.45}
+.cornerDemo .cornerReach,.cornerDemo .cornerArrow{stroke:var(--cornerBlue)}
+.quick.glass .radioPage .cornerDemo svg,.cornerArea .cornerDemo svg{width:min(90%,315px);height:auto;max-height:25vh}
+.cornerArea>p{margin:14px 12px;font-size:15px;line-height:1.45;opacity:.87}
+.cornerArea .backSense{margin-bottom:10px}
+.cornerArea .cornerError{min-height:50px;padding-inline:12px;color:inherit;font-size:14px}
+
+.cornerArea .backSense .sensitivityScale input[type=range]{touch-action:none}
+.cornerArea button{touch-action:manipulation}
+
+.btIdentity{display:grid;justify-items:center;gap:5px;text-align:center;padding:15px 8px 24px;overflow-wrap:anywhere}
+.btIdentity span{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;color:var(--highlight);background:var(--active);margin-bottom:8px}
+.quick.glass .radioPage .btIdentity svg,.btIdentity svg{width:32px;height:32px}
+.btIdentity strong{font-size:19px}
+.btIdentity small{color:var(--sub)}
+.btIdentity [data-live=true]{color:var(--highlight)}
+.btDetails .radioRows button{min-height:54px}
+.btDetails [data-unpair=ask]{justify-content:center;color:#e4525a}
+.btDetails .confirmWifi button{height:auto;min-height:52px;padding:8px;font-size:14px}
+.btDetails .confirmWifi [data-unpair=confirm]{background:#ba2536}

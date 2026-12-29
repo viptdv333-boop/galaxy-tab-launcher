@@ -1,0 +1,35 @@
+.carePage header button:last-child:not(:first-child){margin-left:auto}
+.carePage h3{font-size:14px;font-weight:600;margin:17px 13px 9px}
+.carePage p{font-size:13px;color:var(--sub);line-height:1.44;margin:8px 13px 14px}
+.carePage progress,.carePreview progress{display:block;width:100%;height:8px;appearance:none}
+.prefApp :is(.carePage,.carePreview) progress::-webkit-progress-bar{background:var(--hi);border-radius:10px}
+.prefApp :is(.carePage,.carePreview) progress::-webkit-progress-value{background:#3879ee;border-radius:10px}
+.careMeter,.careDetail{padding:18px;overflow-wrap:anywhere}
+.careMeter>div,.careDetail strong,.carePreview button span{display:flex;align-items:center;gap:9px}
+.careMeter>div{flex-wrap:wrap}
+.careMeter strong{font-size:22px;font-weight:600}
+.careMeter span{font-size:13px;margin-left:auto}
+.careMeter svg,.carePreview svg,.careDetail svg,.careAnalyze svg:first-child{color:var(--highlight)}
+.careMeter progress,.carePreview progress{margin:12px 0 8px}
+.careMeter progress,.careSegments{height:12px}
+.careDetail strong{font-size:18px}
+.careDetail p{margin:10px 0 0}
+.prefApp .careDetail .prefRow{padding:12px 0 0;color:var(--highlight)}
+.careDrives button[aria-pressed=true]{background:var(--active);color:var(--highlight)}
+.carePage .careItem,.carePage .careAnalyze{gap:10px}
+.careItem span,.careAnalyze span{flex:1;min-width:0}
+.careItem svg,.careAnalyze svg{flex:none}
+.careItem b,.careStat span{color:var(--highlight);font-weight:500;font-size:13px;white-space:nowrap}
+.careStat{min-height:42px;display:flex;align-items:center;gap:8px;font-size:13px}
+.carePage .prefLine.careStat{padding:0 15px}
+.careStat span{margin-left:auto}
+.careStat i{width:9px;height:9px;border-radius:50%;flex:none}
+.careSegments{display:flex;border-radius:10px;overflow:hidden;margin:17px 0 10px}
+.carePreview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.carePreview button{padding:17px 14px;flex-direction:column;align-items:stretch;text-align:left}
+.carePreview button+button{border-left:1px solid var(--line)}
+.carePreview small{line-height:1.3}
+
+.careRam{margin:13px 0 0;border-top:1px solid var(--line);padding-top:5px}
+.careRam div{display:flex;justify-content:space-between;gap:8px;padding-top:7px;font-size:13px}
+.careRam dd{margin:0;color:var(--highlight)}

@@ -1,0 +1,279 @@
+.screen .overlay.recent:before{background:#1e172840}
+.taskTrack{isolation:isolate;position:absolute;top:max(75px,12vh);bottom:4.7vh;width:100vw;display:flex;gap:3.5vw;overflow:auto hidden;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x;padding:0 8vw;scroll-snap-type:x mandatory;scroll-padding-inline:8vw}
+/* The oversized first page pans freely between its two edges. */
+.recentList{scroll-snap-align:start;position:relative;flex:none;margin-bottom:max(77px,11vh);min-width:84vw;display:grid;grid-auto-flow:column;grid-auto-columns:25vw;grid-template-rows:repeat(2,minmax(0,1fr));gap:7vh 3.5vw;padding:5vh 0 1.5vh}
+.recentList>.recentEmpty{left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+.recentCard{position:relative;min-width:0;min-height:0;transition:transform .2s ease-out,opacity .18s}
+.recentPreview{position:absolute;inset:0;overflow:hidden;border-radius:clamp(12px,1.1vw,22px);background:#18171bdf;box-shadow:0 4px 12px #0002;width:100%;height:100%;touch-action:pan-x;color:white}
+.recentPreview img{height:100%;width:100%;object-fit:contain;pointer-events:none;background:#141419}
+.recentPreview span{max-width:85%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.recentPreview:active{transform:scale(.99)}
+.recentMark,.recentClose{position:absolute;z-index:1;display:grid;place-items:center;width:46px;height:46px;touch-action:manipulation}
+.recentMark{top:0;left:50%;margin:-23px 0 0 -23px;--icon:clamp(32px,5.4vh,62px)}
+.recentMark>i{position:absolute;bottom:-1px;right:0;background:#2565cc;color:white;display:grid;place-items:center;border:2px solid white;border-radius:50%;width:23px;height:23px}
+.recentClose{right:-7px;top:-9px;border-radius:50%}
+.recentClose svg{width:29px;height:29px;border-radius:50%;padding:5px;background:#22232dcc;border:1px solid #fff5;box-shadow:0 1px 5px #0004;color:#fff}
+.recentClose:hover,.recentMark:hover{background:transparent}
+.recentClose:active svg{background:#bc3636}
+.recentCard.closing{transform:translateY(-30vh);opacity:0;pointer-events:none}
+.closeAll,.deskCloseAll,.recentEmpty{position:absolute;bottom:3.6vh;min-height:46px;min-width:174px;padding:0 24px;border-radius:32px;font-weight:500;background:#19192375;border:1px solid #ffffff50;color:white}
+.recentEmpty{bottom:45%;display:grid;place-items:center}
+.deskPanel .deskCloseAll{position:static;align-self:center;flex:none;margin-top:clamp(4px,1.4vh,18px);touch-action:pan-x}
+:is(.closeAll,.deskCloseAll):disabled{opacity:.45}
+:is(.closeAll,.deskCloseAll):active{background:#181621ba}
+@media(max-aspect-ratio:1/1){.recentList{grid-auto-columns:39vw;gap:7vh 6vw}}
+@media(max-height:520px){.recentList{grid-template-rows:minmax(0,1fr);grid-auto-columns:40vw;padding-top:8vh}}
+@media(prefers-reduced-motion:reduce){.recentCard{transition:none}}
+
+/* Apply the chosen palette to the separately rendered dock and desktop. */
+.screen:before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--darkWallTint,#0a0b1c26);transition:background .18s}
+:root[data-theme=light] .screen:before{background:#fff3}
+:root[data-theme=light] .overlay.recent:before{background:#f0f5ff55}
+:root[data-theme=light] :is(.closeAll,.deskCloseAll,.recentEmpty){background:#ffffffe6;color:#21232b;border-color:#fff8}
+:root[data-theme=light] .recentClose svg{background:#fbfbffed;color:#1b2133}
+:root[data-theme=light] .recentPreview{background:#eaeaef;color:#292933}
+:root[data-theme=light] .screen .quick.glass{background:#f8f8fbee;color:#14151a}
+:root[data-theme=dark] .screen .quick.glass{background:#282832df;color:#fff}
+:root[data-theme=light] .quick .key.on,:root[data-theme=light] .quick .on .key,:root[data-theme=light] .themePicker button[aria-pressed=true]{background:#2968d6;color:#fff}
+:root[data-theme=light].edgeMode .bar,:root[data-theme=light].edgeMode.onDesktop .bar,:root[data-theme=light] .screen .bar{background:#ffffff4d;color:#141827}
+:root[data-theme=light].edgeMode .dots i,:root[data-theme=light] .mini[data-running=true]:after{background:#151b2b}
+:root[data-theme=light].edgeMode .bar .navigation svg,:root[data-theme=light].edgeMode .dots{filter:drop-shadow(0 1px 2px #fffc)}
+:root[data-theme=light] .status,:root[data-theme=light] .desktop .label{color:#111421;text-shadow:0 0 3px #fff,0 1px 4px #fffa}
+:root[data-theme=light] .screen>.pages i{background:#151627}
+:root[data-theme=light] .screen>.pages{color:#151627}
+:root[data-theme=light] .screen .menu.glass{background:#fafafcf5;color:#20202b}
+:root[data-theme=light] .menu button:first-child{background:#1111}
+:root[data-theme=light] .screen .organize{background:#fafafcfa;color:#20222a}
+
+.windowMenuCover{position:absolute;inset:0;z-index:4;background:#10101b16}
+.windowMenu{position:absolute;display:grid;width:min(278px,97vw);max-height:96%;overflow:auto;padding:8px;background:#292930fa;color:white;border-radius:20px;box-shadow:0 6px 30px #0003;animation:folderIn .15s ease}
+.windowMenu strong{padding:10px 15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.windowMenu button{height:50px;justify-content:flex-start;gap:13px;padding:0 14px;border-radius:14px;font-size:15px;touch-action:manipulation}
+.windowMenu button svg{width:21px}
+[data-theme=light] .windowMenu{background:#fafafefa;color:#1b1b23}
+[data-theme=light] .windowMenu button:hover{background:#15152312}
+
+.deskPanel{position:relative;scroll-snap-align:start;scroll-snap-stop:always;flex:0 0 84vw;min-width:0;overflow:hidden;border-radius:clamp(14px,1.25vw,24px);background:#19172340;border:1px solid #fff2;display:flex;flex-direction:column;padding:1.3vh 1.2vw}
+.deskPanel header,.deskDots{display:flex;align-items:center;gap:8px}
+.deskPanel header button,.deskDots,.createDesk,.deskEmpty span{background:#16151f62;border:1px solid #fff3;border-radius:48px;color:white}
+.deskPanel header button,.createDesk,.deskDots button{height:44px;min-width:44px;touch-action:manipulation;border-radius:30px}
+.deskPanel header button:first-child{margin-right:auto;padding:0 15px;font-weight:500}
+.deskPanel header svg{width:19px}
+.deskGrid{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:31%;gap:7vh 3.5%;padding:5vh 1vw 1vh;overflow:auto hidden;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:1vw}
+
+.deskGrid>.recentCard{scroll-snap-align:start}
+.taskTrack [data-peek=true]::after{content:"";position:absolute;inset:0;z-index:3;touch-action:pan-x}
+.taskTrack [data-peek=true] :is(.recentClose,.recentLocks,.deskCloseAll,header button:not(:first-child)){visibility:hidden}
+.deskEmpty{flex:1;flex-direction:column;gap:16px;font-size:16px;padding-bottom:44px}
+.deskEmpty:hover,.deskEmpty:active{background:none;transform:none}
+.deskEmpty span{display:flex;gap:8px;align-items:center;padding:12px 20px;font-size:14px}
+.createDesk{position:absolute;right:1.7vw;top:calc(50% - 23px);height:48px;width:48px}
+.deskDots{position:absolute;top:3vh;right:2vw;gap:0;padding:2px}
+.deskDots button[aria-current=true]{background:#ffffff40}
+.deskCover{display:grid;place-items:center;background:#0004}
+.deskPicker{position:relative;width:min(380px,94vw);max-height:84%;overflow:auto;touch-action:pan-y;--icon:32px}
+.deskPicker button{min-width:0;height:56px}
+.deskPicker button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.deskPicker p{padding:0 15px}
+[data-theme=light] .deskPanel,[data-theme=light] :is(.deskPanel header button,.createDesk,.deskDots,.deskEmpty span){color:#191d29;background:#ffffffa8;border-color:#fffc}
+[data-theme=light] .deskDots button[aria-current=true]{background:#2968d6;color:white}
+@media(max-aspect-ratio:1/1){.deskGrid{grid-auto-columns:48%}.createDesk{right:.35vw}}
+@media(max-height:610px){.deskGrid{grid-template-rows:1fr;padding-top:25px}.deskDots{top:2px}.deskDots button{height:38px}.deskEmpty{padding-bottom:0}}
+
+/* Keep the overview swipeable; dragging the app emblem owns just that touch. */
+.recentMark{touch-action:none}
+.recentMark *{pointer-events:none;-webkit-user-drag:none}
+.deskEmpty{display:flex;align-items:center;justify-content:center}
+.deskEmpty>button{color:inherit;min-height:50px}
+.deskEmpty>button:first-child{min-width:60%}
+.deskDrop,.currentDesk{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;background:#20202af2;color:white;border:1px solid #fff3;box-shadow:0 4px 20px #0002}
+.currentDesk{left:50%;transform:translateX(-50%);top:4px;z-index:3;padding:0 18px;height:38px;border-radius:24px;font-size:13px;touch-action:manipulation}
+.deskDrop{bottom:clamp(5px,1.2vh,14px);left:50%;transform:translateX(-50%);z-index:6;max-width:98vw;padding:6px;border-radius:25px;pointer-events:none}
+.deskDrop>div{width:clamp(62px,15vw,118px);height:clamp(56px,9vh,78px);display:grid;justify-items:center;align-content:center;gap:4px;border-radius:19px;font-size:clamp(11px,1.6vw,14px);transition:background .1s}
+.deskDrop>div.over{color:#fff;background:#236be8}
+.taskTrack[data-transferring=true] :is(.recentClose,.deskCloseAll,.deskPanel header button:not(:first-child)){visibility:hidden}
+.deskGhost{position:fixed;left:clamp(32px,var(--dragX),100vw - 32px);top:max(69px,var(--dragY));--icon:50px;z-index:7;pointer-events:none;transform:translate(-50%,-125%);filter:drop-shadow(0 4px 10px #0005)}
+[data-theme=light] :is(.deskDrop,.currentDesk){background:#fbfbfdf5;color:#161822}
+
+/* Split-screen picker: fixed first pane, scrollable applications on the other side. */
+.pairPicker{position:absolute;inset:max(46px,5vh) 2vw 2vh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3vw;animation:appear .18s ease-out}
+.pairFirst,.pairOptions{min-width:0;min-height:0;overflow:hidden;border-radius:24px;display:flex;flex-direction:column;box-shadow:0 4px 18px #0003}
+.pairFirst{background:#17181cdd;color:white}
+[data-theme=light] .pairFirst{background:#eaeaefee;color:#17181c}
+[data-theme=light] .pairFirst>div:first-child{background:#ffffff7a}
+.pairFirst>div:first-child,.pairOptions header,.pairOptions label{display:flex;align-items:center;gap:13px;min-height:52px;--icon:32px}
+.pairFirst>div:first-child{padding:0 16px;background:#ffffff0c}
+.pairFirst>div strong,.pairWindows strong,.pairApps button>span:last-child{font-size:14px;font-weight:500;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:100%}
+.pairFirst>img{min-height:0;object-fit:contain;flex:1;width:100%}
+.pairLarge{flex:1;display:grid;place-items:center;--icon:88px}
+.pairOptions{background:#202127ed;color:#fff;padding:10px clamp(14px,2vw,30px) 0}
+[data-theme=light] .pairOptions{background:#f5f6fcef;color:#12131a}
+.pairOptions header{font-size:clamp(16px,1.55vw,23px);justify-content:space-between}
+.pairOptions header strong{font-weight:600;font-size:inherit;line-height:1.24;text-align:left}
+.pairPicker .symbol.files svg{stroke:white}
+.pairOptions header button{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%}
+.pairOptions label{border-radius:26px;background:#9696a129;padding:0 15px;margin:6px 0;min-height:44px}
+.pairOptions input{border:0;outline:0;font:inherit;background:none;min-width:0;flex:1;color:inherit;user-select:text}
+.pairOptions input::placeholder{color:inherit;opacity:.7}
+.pairScroll{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;flex:1;padding-bottom:22px}
+.pairScroll h3{font-size:14px;margin:19px 0 14px;font-weight:600;opacity:.82;text-align:left}
+.pairScroll .pairSection{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:4px 0;opacity:1}
+.pairSection button{height:44px;display:flex;align-items:center;gap:6px;color:var(--highlight,#9bc4ff);padding-inline:12px;border-radius:22px;touch-action:pan-y;font-size:14px;font-weight:500}
+[data-theme=light] .pairSection button{color:var(--highlight,#164faa)}
+.pairSection button[aria-expanded=true] svg{transform:rotate(180deg)}
+.pairSection button:active{background:#8883}
+.pairWindows[data-compact=true]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pairWindows[data-compact=true] .recentPreview{height:auto;min-height:86px;max-height:148px}
+.pairWindows[data-compact=true] strong{min-width:0}
+.pairWindows,.pairApps{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr))}
+.pairApps{grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr));gap:12px 6px;--icon:clamp(46px,4.9vw,65px)}
+.pairWindows .recentPreview{display:flex;flex-direction:column;position:static;align-items:center;justify-content:center;aspect-ratio:1.38;touch-action:pan-y;border-radius:15px;--icon:38px}
+.pairWindows .recentPreview>div{display:grid;place-items:center;flex:1}
+.pairWindows .recentPreview>img{min-height:0;flex:1}
+.pairWindows strong{padding:7px;font-size:12px}
+.pairApps button{display:flex;align-items:center;flex-direction:column;gap:7px;min-width:0;touch-action:pan-y;padding:6px 3px;border-radius:16px}
+.pairApps button>span:last-child{font-size:12px}
+.pairApps button:active,.pairOptions header button:active{background:#8883}
+.pairWait{background:#23252e;color:white;border-radius:40px;padding:17px 28px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+@media(max-aspect-ratio:1/1){
+  .pairPicker{grid-template-columns:1fr;grid-template-rows:minmax(0,.85fr) minmax(0,1.15fr);gap:1.3vh}
+}
+
+.createDesk.leaveDesk{left:1.7vw;right:auto}
+@media(max-aspect-ratio:1/1){.createDesk.leaveDesk{left:.35vw}}
+.deskSwitch .newWorkspace{color:var(--highlight)}
+
+.overlay.recent .dropPreview{position:absolute;z-index:10;background:#10162766}
+.pairPicker:is([data-side=top],[data-side=bottom]){
+  grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+.pairPicker:is([data-side=left],[data-side=right]){
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.pairPicker:is([data-side=right],[data-side=bottom]) .pairFirst{order:1}
+.pairPicker[data-side] .pairFirst>div:first-child{flex:none}
+.pairPicker[data-side] .pairLarge{min-height:0;--icon:clamp(38px,10vh,88px)}
+
+/* Live split groups share a preview, with a separate touch target per app. */
+.splitCard{container-type:inline-size}
+.recentPreview .recentPane{position:absolute;display:grid;place-items:center;max-width:none;min-width:0;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);border:1px solid #ffffff50}
+.recentPane img{display:block;object-fit:cover}
+.splitCard .recentMark{--icon:clamp(30px,4.8vh,44px);left:calc(50% + var(--slot)*48px)}
+.splitCard .recentClose:disabled{opacity:.4}
+@container (width < 222px){
+  .splitCard .recentMark{left:calc(50% - 17px + var(--slot)*44px);width:44px;margin-left:-22px;--icon:32px}
+}
+@container (width < 174px){
+  .splitCard .recentClose{top:25px;right:0}
+  .splitCard .recentMark{left:calc(50% + var(--slot)*42px);width:42px;margin-left:-21px}
+}
+
+.addCover{background:#080b156e;z-index:7;touch-action:pan-y}
+.deskAdd{backdrop-filter:blur(18px);width:min(715px,94vw);max-height:min(670px,90%);border-radius:28px;padding:12px clamp(15px,2.5vw,30px) 0;animation:folderIn .15s ease}
+.deskAdd .pairScroll{flex:0 1 auto;min-height:0}
+.deskAdd .deskWaiting{padding:32px 0 48px}
+.deskAdd :is(header,label){flex:none}
+.deskAdd label button{width:44px;height:44px;border-radius:50%;margin-right:-10px}
+.deskAdd .pairScroll{padding-inline:1px}
+.deskAdd .pairScroll h3{margin:17px 10px 12px;font-size:15px;opacity:.74}
+.deskAdd [role=alert]{font-size:14px;padding:7px 12px}
+.deskSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr));gap:6px;--icon:40px}
+.deskSources button{gap:12px;min-width:0;justify-content:flex-start;text-align:left;background:#85869624;border-radius:20px;padding:11px 15px;height:68px;touch-action:pan-y}
+.deskSources button:active{background:#85869645}
+.deskSources.pairBlank{margin-top:12px}
+.deskSources.pairBlank svg:last-child{margin-left:auto;flex-shrink:0}
+.deskSources.pairBlank button>span:nth-child(2),.deskSources button>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.deskSources small{display:block;font-size:12px;margin-top:4px;opacity:.68}
+.deskWaiting{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.deskWaiting button{height:50px;padding:0 23px;border-radius:25px;background:#85869630}
+[data-touch-keys=fixed] .screen .overlay .addCover{bottom:var(--keyH);align-items:start;padding-top:46px}
+[data-touch-keys=fixed] .screen .overlay .deskAdd{max-height:96%;padding-top:4px}
+[data-touch-keys=fixed] .screen .overlay .pairPicker{bottom:calc(var(--keyH) + 8px);top:46px}
+
+.recentLocks{position:absolute;bottom:0;right:0;display:flex;justify-content:flex-end;max-width:100%;z-index:1}
+.recentLocks .unlockRecent{position:relative;width:46px;min-width:0;height:46px;display:grid;place-items:center;border-radius:50%;touch-action:manipulation}
+.recentLocks .unlockRecent svg{width:31px;height:31px;padding:6px;background:#20232edb;color:white;border:1px solid #fff4;border-radius:50%;box-shadow:0 2px 6px #0004}
+.recentLocks .unlockRecent small{position:absolute;right:2px;bottom:3px;background:#2463ca;color:#fff;font-size:10px;font-weight:600;line-height:16px;width:16px;border-radius:50%}
+.recentLocks .unlockRecent:active svg{background:#2463ca;transform:scale(.91)}
+:root[data-theme=light] .unlockRecent svg{background:#fafbffff;color:#222332}
+.recentClose:disabled,.windowMenu .closePane:disabled{opacity:.38}
+.windowMenu .closePane{border-top:1px solid #8884;border-radius:0 0 14px 14px}
+.windowMenuCover .windowMenu{max-height:calc(100% - 15px);overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.windowMenuCover .windowMenu strong{min-height:40px}
+.windowMenuCover .windowMenu button{touch-action:pan-y}
+
+/* Keep the confirmation away from Close all and the workspace controls. */
+.screen:has(>.overlay.recent)>output{
+  top:max(28px,4vh);bottom:auto;max-width:min(35vw,calc(100% - 22px));
+  padding:10px 17px;text-align:center;border-radius:24px;line-height:1.25;
+}
+@media(max-width:970px) and (min-height:850px){
+  .screen:has(>.overlay.recent)>output{top:calc(3vh + 53px);max-width:88vw}
+}
+@media(max-width:970px) and (max-height:849px){
+  .screen:has(>.overlay.recent)>output{top:48%;max-width:84vw}
+}
+
+.windowMenu.deskConfirm{
+  position:relative;width:min(390px,92vw);display:block;padding:23px 24px 9px;
+  box-shadow:0 12px 48px #0004;border-radius:28px;background:#29292e;text-align:left;
+  line-height:1.38;overflow-wrap:anywhere;overscroll-behavior:contain
+}
+.windowMenu.deskConfirm strong{display:block;min-height:0;padding:0;white-space:normal;font-size:19px;font-weight:600}
+.deskConfirm p{margin:10px 0;color:#cfcfd6;font-size:15px}
+[data-theme=light] .deskConfirm p{color:#565660}
+.deskConfirm button[role=checkbox]{min-height:48px;height:auto;width:100%;text-align:left;padding:7px 0}
+.deskConfirm i{display:grid;place-items:center;flex:none;width:21px;height:21px;border-radius:7px;border:2px solid #888c98}
+.deskConfirm [aria-checked=true] i{background:#2874ea;border-color:#2874ea;color:white}
+.deskConfirm i svg{width:16px}
+.deskConfirm footer{display:flex;align-items:center;margin:8px -10px 0}
+.deskConfirm footer:before{content:"";width:1px;height:20px;background:#8886;order:1}
+.deskConfirm footer button{flex:1;min-width:0;justify-content:center;font-size:16px;font-weight:600;padding:6px;min-height:52px;height:auto}
+.deskConfirm [data-confirm-desk]{order:2;color:#ff8e89}
+[data-theme=light] .deskConfirm [data-confirm-desk]{color:#c52526}
+
+.pairOptions .windowSearch input::-webkit-search-cancel-button{display:none}
+.pairOptions .windowSearch button{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;border-radius:50%;flex:none}
+.pairOptions .windowSearch button:active{background:#8883}
+.pairWindows[data-filtered=true]{grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr));gap:8px}
+.pairWindows[data-filtered=true] .recentPreview{background:#8882;color:inherit;box-shadow:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 14px;height:66px;aspect-ratio:auto;--icon:40px}
+.pairWindows[data-filtered=true] .recentPreview:active{background:#8884}
+.pairWindows[data-filtered=true] .recentPreview strong{min-width:0;text-align:left;padding:0;font-size:15px}
+.pairWindows[data-filtered=true] small{display:block;text-overflow:ellipsis;overflow:hidden;opacity:.74;font-size:13px;margin-top:2px}
+/* Keep the selection reachable while typing. For a vertical split, reduce the
+   first pane to its title before giving up space for the second app list. */
+[data-touch-keys=fixed] .pairPicker:is([data-side=top],[data-side=bottom]){
+  grid-template-rows:auto minmax(0,1fr);gap:8px}
+[data-touch-keys=fixed] .pairPicker[data-side=bottom]{grid-template-rows:minmax(0,1fr) auto}
+[data-touch-keys=fixed] .pairPicker:is([data-side=top],[data-side=bottom]) .pairFirst>:not(:first-child){display:none}
+[data-touch-keys=fixed] .pairPicker .pairOptions{position:relative;container:selectApp / size}
+.pairPicker .pairReturn{display:none}
+@container selectApp (height < 390px){
+ .pairPicker .pairOptions .pairReturn{display:block}
+ .pairPicker .pairOptions .pairCancel{display:none}
+ .pairPicker .pairOptions header{position:absolute;left:clamp(14px,2vw,30px);top:10px;min-height:44px}
+ .pairPicker .pairOptions header strong{display:none}
+ .pairPicker .pairOptions header button{width:44px;height:44px}
+ .pairPicker .pairOptions label{margin:0 0 0 51px}
+ .pairPicker .pairScroll h3{min-height:0;margin:8px 0}
+ .pairPicker .pairWindows[data-filtered=false] button{max-height:112px}
+}
+
+/* The highlighted desktop is a preview until the emblem is released. */
+.deskDrop>div.origin{opacity:.54}
+.taskTrack>[data-desk].dropTarget{box-shadow:inset 0 0 0 3px #8bbcff;background-color:#497ecc40;border-radius:18px}
+.deskDots button.dropTarget,.createDesk.dropTarget,[data-theme=light] .deskDots button.dropTarget{background:#2466d9;color:white}
+
+/* Keep the workspace selectors above the preview without moving the targets. */
+.recent .dropPreview[data-window-drag]~:is(.deskDots,.createDesk[data-transfer-to]){
+  z-index:11;box-shadow:0 0 0 2px #fff9,0 3px 16px #0003;
+}
+.recent .dropPreview[data-window-drag]~.deskDots button[aria-current=true]{opacity:.6}
+.recent .dropPreview[data-window-drag]~.deskDots .dropTarget,
+.recent .dropPreview[data-window-drag]~.createDesk.dropTarget{background:#2466d9;color:white;box-shadow:0 0 0 3px #fff}
+.recent .dropPreview[data-zone=workspace] .dropPane{
+  inset:max(83px,13%) 8% 13%;padding-top:62px;transition:none;text-align:center;
+}
+.recent .dropPreview[data-zone=workspace] .dropGhost{left:50%;top:50%;transform:translate(-50%,-105%)}
+
+.recent .dropPreview~:is(.closeAll,.recentSuggestions),.recent .dropPreview~.taskTrack .deskCloseAll{visibility:hidden}
+.recent .dropGroup{display:flex;gap:7px}
+.recent .dropGroup .symbol{height:clamp(32px,6vh,48px);width:clamp(32px,6vh,48px)}

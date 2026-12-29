@@ -1,0 +1,22 @@
+.audioSettings header button:last-child{margin-left:auto}
+.prefApp .audioSettings h3{font-size:13px;color:var(--sub);font-weight:600;margin:12px 15px 8px}
+.audioSettings p{font-size:14px;line-height:1.5;padding:12px 15px;margin:0}
+.audioDevice,.mixLine{position:relative}
+.audioDevice+.audioDevice:before,.mixLine+.mixLine:before{position:absolute;content:"";height:1px;left:15px;right:15px;top:0;background:var(--line)}
+.prefApp .audioDevice>button{display:flex;gap:13px;width:100%;min-height:56px;align-items:center;text-align:left;padding:10px 16px}
+.audioDevice>button span{flex:1;overflow-wrap:anywhere}
+.audioDevice>button svg{flex:none}
+.audioDevice>button i{width:17px;height:17px;border:2px solid var(--sub);border-radius:50%;flex:none}
+.audioDevice.chosen>button:disabled{opacity:1;color:var(--highlight);font-weight:600}
+.audioLevels{padding:0 15px 6px 5px;display:flex;align-items:center;gap:8px}
+.audioLevels span{width:40px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.audioLevels button{width:46px;height:46px;flex:none;border-radius:50%}
+.prefApp .audioLevels button[aria-pressed=true]{color:var(--sub)}
+.audioLevels input{min-width:0;width:100%;flex:1;height:44px;touch-action:none;appearance:none;background:transparent;accent-color:var(--highlight)}
+.audioLevels input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(to right,var(--highlight) var(--amount),var(--hi) var(--amount));border-radius:8px}
+.audioLevels input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-6px;appearance:none;border-radius:50%;background:var(--highlight);border:2px solid var(--soft);box-shadow:0 1px 4px #0003}
+.audioLevels input:active::-webkit-slider-thumb{transform:scale(1.23)}
+.mixLine{padding-top:14px}
+.mixLine strong{display:inline-block;margin:0 15px 3px;font-weight:600;overflow-wrap:anywhere;max-width:calc(100% - 30px)}
+.mixLine small{color:var(--highlight);font-size:12px;margin-left:15px}
+.prefApp article:has(.audioSettings){scroll-padding-top:62px}

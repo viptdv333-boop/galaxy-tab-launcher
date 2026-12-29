@@ -1,0 +1,32 @@
+.personal .windowsRow{
+  display:flex;align-items:center;gap:9px;margin-top:12px;width:100%;min-height:58px;
+  border-radius:18px;background:#89899e20;padding:6px 12px;line-height:1.2;text-align:left
+}
+.windowsRow span{display:flex;align-items:center;gap:5px}
+.windowsRow span:nth-child(2){flex:1;font-weight:500}
+.windowsRow small,.windowsRow>svg{opacity:.72}
+.windowsRow .systemSamples{width:60px;gap:0;justify-content:center}
+.systemSamples img{width:30px;height:38px;object-fit:cover;border-radius:8px;box-shadow:0 1px 4px #0004}
+.systemSamples img+img{margin-left:-16px}
+.screen .windowsGallery{
+  justify-self:center;display:flex;flex-direction:column;overflow:hidden;
+  width:min(860px,95vw);max-height:calc(94dvh - var(--height));border-radius:29px;
+  background:#212128f7;color:white;box-shadow:0 10px 45px #08071650;--selected:#95c6ff
+}
+[data-theme=light] .screen .windowsGallery{color:#18181c;background:#f6f6fbfa;--selected:#1465db}
+.windowsGallery header{flex:none;display:flex;align-items:center;gap:6px;padding:10px 14px 4px}
+.windowsGallery header strong{font-size:21px;flex:1}
+.windowsGallery header button{height:46px;width:46px;border-radius:50%}
+.windowsGallery header button:active,.personal .windowsRow:active{background:#88889a38}
+.windowsGallery [role=alert]{padding:8px 22px}
+.windowsScroll{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:0 24px 25px}
+.windowsGroup h3{font-size:15px;font-weight:600;margin:20px 0 10px;opacity:.85}
+.windowsGroup:first-of-type h3{margin-top:8px}
+.windowsGroup>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.windowsGroup button{width:100%;aspect-ratio:1.6;position:relative;overflow:hidden;border-radius:16px;background:#8e8f9a30}
+.windowsGroup button[aria-pressed=true]{outline:3px solid var(--selected);outline-offset:2px}
+.windowsGroup button:active{transform:scale(.97)}
+.windowsGroup img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.windowsGroup button>svg:last-child:not(:first-child){position:absolute;top:7px;right:7px;background:#1266d8;color:white;border-radius:50%;padding:3px}
+.windowsGroup small,.windowsGroup [role=status]{position:absolute;left:7px;bottom:7px;background:#11141cbb;color:#fff;font-size:12px;padding:4px 9px;border-radius:20px}
+@media(max-width:670px){.windowsGroup>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.windowsScroll{padding:0 16px 22px}}

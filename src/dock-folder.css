@@ -1,0 +1,21 @@
+.dockFolder,.dockChoices{position:fixed;inset:0;display:grid;place-items:center;background:#12122166}
+.dockFolder{--height:0px;--icon:clamp(42px,7vh,60px)}
+.dockFolder .folderView{background:#26262ffa}
+.dockFolder .folderGrid .label{font-size:13px}
+.dockFolder .folderGrid .tile{gap:6px}
+.dockFolder .dockChoices{background:#14142430}
+.dockChoices .dockPopover{position:absolute;width:min(276px,96vw)}
+.dockLift{position:fixed;pointer-events:none;transform:translate(-50%,-75%);filter:drop-shadow(0 10px 8px #0004);z-index:3}
+.dockFolder .dockHint{position:absolute;bottom:20px;border-radius:24px;background:#25252bf5;color:white;font-weight:500;padding:12px 22px;pointer-events:none}
+[data-theme=light] .dockFolder .folderView{background:#f7f7fafa}
+.bar .mini.combineHere .iconAnchor{transform:scale(1.14);outline:3px solid #fff;box-shadow:0 0 0 6px #4589ff99;border-radius:30%}
+.bar .mini .symbol.folderIcon:has(>:nth-child(2)):not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+
+.dockFolder[data-placing]{background:transparent}
+.dockFolder[data-placing] .folderView{opacity:0;pointer-events:none}
+.dockFolder .dropPreview{z-index:5}
+
+.dockChoices .dockPopover{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dockChoices .dockPopover:has(.pinWindows){height:var(--menuHeight)}
+.dockChoices .pinWindows{min-height:58px}
+.dockChoices .dockPopover:after{display:none}

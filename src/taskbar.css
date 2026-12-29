@@ -1,0 +1,23 @@
+.taskbarPage h3{margin:16px 15px 8px;font-weight:500;font-size:13px;color:var(--sub)}
+.taskbarPage p{margin:-5px 14px 17px;color:var(--sub);line-height:1.42;font-size:13px}
+.prefApp .taskbarPage [role=radio]{justify-content:flex-start;gap:12px;min-height:54px}
+.taskbarPage [role=radio] i{display:grid;place-items:center;border-radius:50%;width:20px;height:20px;flex:none;border:1.5px solid var(--sub)}
+.taskbarPage [role=radio][aria-checked=true] i{color:white;border:0;background:#2874f1}
+.taskbarPage [role=radio][aria-checked=true]{color:var(--highlight)}
+.taskbarDemo{margin:6px auto 20px;width:min(196px,80%);aspect-ratio:1.64;border-radius:13px;overflow:hidden;box-shadow:0 0 0 3px var(--hi);position:relative;isolation:isolate;background:linear-gradient(145deg,#89c8cb,#40729d 50%,#27315a)}
+.taskbarDemo>div{position:absolute;inset:8% 6% 22%;border-radius:6px;background:var(--soft);padding:9% 8%;display:grid;grid-template-columns:25% 1fr;gap:20% 12%;transition:bottom .25s}
+.taskbarDemo span{border-radius:5px;background:var(--hi)}
+.taskbarDemo span:first-child{background:var(--highlight)}
+.taskbarDemo footer{position:absolute;inset:auto 0 0;height:17%;background:#15172599;display:flex;align-items:center;justify-content:flex-end;padding:0 5%;gap:4%;transition:transform .25s}
+.taskbarDemo footer div{display:flex;gap:5px;margin-right:auto;margin-left:12%}
+.taskbarDemo footer i{width:10px;height:10px;border-radius:32%;background:#3cce94}
+.taskbarDemo footer i:nth-child(2){background:#4b9aff}
+.taskbarDemo footer i:nth-child(3){background:#fcad3b}
+.taskbarDemo footer i:nth-child(4){background:#ef7e97}
+.taskbarDemo footer svg{width:8px;height:8px;color:white}
+.taskbarDemo[data-auto=true]>div{bottom:8%}
+.taskbarDemo[data-auto=true] footer{transform:translateY(100%)}
+@media(prefers-reduced-motion:no-preference){
+ .taskbarDemo[data-auto=true] footer{animation:taskbarPreview 2.6s ease both}
+ @keyframes taskbarPreview{0%,100%{transform:translateY(100%)}20%,76%{transform:none}}
+}

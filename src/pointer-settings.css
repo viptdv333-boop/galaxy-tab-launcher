@@ -1,0 +1,23 @@
+.prefApp .pointerPage header strong{font:inherit;flex:1;overflow-wrap:anywhere}
+.pointerPage header button{flex:none}
+.prefApp .pointerPage h3,.prefApp .pointerPage p{font-size:13px;font-weight:500;margin:14px 15px 8px;color:var(--sub)}
+.prefApp .pointerPage .prefRow{gap:12px;line-height:1.35}
+.pointerPage .prefRow>span{flex:1;min-width:0}
+.pointerPage .prefRow svg{flex:none}
+.prefApp .pointerPage .prefRow[aria-checked=true],.prefApp .pointerPage .prefRow:has(.lucide-chevron-right) small{color:var(--highlight)}
+.prefApp .pointerPage button:disabled{opacity:.53}
+.pointerRange{display:block;padding:15px 15px 12px}
+.pointerRange+.prefLine,.prefLine+.pointerRange{border-top:1px solid var(--line)}
+.pointerRange span,.prefApp .pointerRange small{display:flex;justify-content:space-between;gap:9px;margin:0}
+.pointerRange b{color:var(--highlight);font-weight:500}
+.pointerRange input{display:block;width:100%;height:44px;touch-action:none;margin:0;accent-color:var(--highlight)}
+.pointerRange input::-webkit-slider-thumb{transform:scale(1.32)}
+.prefApp article:has(.pointerPage){scroll-padding-top:var(--pointer-header,64px)}
+
+.inputPage .pointerRange+.pointerRange,.inputPage .repeatTest{border-top:1px solid var(--line)}
+.inputPage .pointerRange b{white-space:nowrap}
+.inputPage .repeatTest{padding:14px 15px;width:100%;gap:14px;text-align:left;justify-content:space-between;line-height:1.36}
+.inputPage .repeatTest:focus{background:var(--active);color:var(--highlight);outline:none}
+.inputPage .repeatTest>span:last-child{display:flex;gap:4px}
+.repeatTest i{height:16px;width:6px;border-radius:3px;background:var(--line)}
+.repeatTest i.lit{background:var(--highlight)}

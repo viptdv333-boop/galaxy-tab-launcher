@@ -1,0 +1,11 @@
+.smartHost body{background:transparent}
+.smartIcons>*{position:fixed;display:grid;place-items:center;width:64px;height:64px;touch-action:none;user-select:none;color:white}
+.smartIcons button,.smartIcons button:is(:active,:hover){background:transparent;transform:none}
+.smartIcons button:before,.smartRemove:before{content:"";position:absolute;inset:6px;background:#252733ed;border-radius:50%;box-shadow:0 2px 5px #0006;border:1px solid #ffffff42}
+.smartIcons .appMark,.smartIcons svg{position:relative;pointer-events:none}
+.smartIcons .appMark{display:grid;place-items:center;width:38px;height:38px;border-radius:30%;overflow:hidden}
+.smartIcons img{width:100%;height:100%;object-fit:contain}
+.smartIcons b{position:absolute;right:3px;top:4px;min-width:19px;height:19px;line-height:19px;border-radius:11px;background:#ed473a;font-size:12px;padding:0 4px;pointer-events:none}
+.smartIcons [aria-busy=true]:before{border:2px solid #7fbaff}
+.smartRemove{width:72px;height:72px;pointer-events:none;z-index:3}
+.smartRemove[data-over=true]:before{background:#d33430;inset:2px}

@@ -1,0 +1,11 @@
+.prefApp .touchTiming p{margin:6px 14px 16px;line-height:1.5}
+.touchTiming .prefRow small{display:block;margin-top:2px}
+.measureHold{text-align:center}
+.prefApp .holdPad{position:relative;margin:20px auto 16px;width:min(168px,75%);aspect-ratio:1;border-radius:50%;flex-direction:column;gap:10px;color:var(--highlight);background:var(--active);touch-action:none;user-select:none;isolation:isolate}
+.holdPad:before{content:'';position:absolute;inset:0;border:3px solid currentColor;border-radius:50%;opacity:.25}
+.holdPad[data-running=true]:after{content:'';position:absolute;inset:0;background:currentColor;opacity:.2;border-radius:50%;animation:measureFill 5s linear both;z-index:-1}
+@keyframes measureFill{from{transform:scale(.05)}to{transform:scale(1)}}
+.measureActions{display:flex;gap:10px;margin:15px 0}
+.prefApp .measureActions button{flex:1;min-height:48px;border-radius:28px;font-weight:600;background:var(--soft)}
+.prefApp .measureActions button:last-child{color:var(--highlight);background:var(--active)}
+.prefApp .measureActions button:disabled{opacity:.42}

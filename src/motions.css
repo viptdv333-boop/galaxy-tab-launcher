@@ -1,0 +1,13 @@
+.motionsPage p{color:var(--sub);margin:-4px 15px 20px;line-height:1.45;font-size:13px}
+.prefApp button.motionDemo{position:relative;isolation:isolate;overflow:hidden;margin:10px auto 16px;width:min(208px,84%);aspect-ratio:1.58;box-shadow:0 0 0 3px var(--hi);border-radius:14px;touch-action:none;gap:7%;align-items:flex-end;padding-bottom:12px;background:radial-gradient(circle at 85% 10%,#7ad7cc,transparent 55%),linear-gradient(145deg,#749ceb,#253160);color:#fff}
+.motionDemo i{width:9%;aspect-ratio:1;border-radius:30%;background:#eef4ff}
+.motionDemo i:nth-child(2){background:#84dcac}
+.motionDemo i:nth-child(3){background:#ffca78}
+.motionDemo i:nth-child(4){background:#80c4ff}
+.motionDemo svg{position:absolute;top:34%;left:48%;transform:rotate(-25deg);width:32px;height:32px;filter:drop-shadow(0 1px 2px #10235466)}
+.motionDemo:before{content:'';position:absolute;top:33%;left:49%;width:19px;height:19px;background:#fffa;border-radius:50%;animation:motionTaps 2.8s ease-out infinite}
+.motionDemo:after{content:'';position:absolute;inset:0;background:#090a0e;opacity:0;transition:opacity .2s}
+.motionDemo[data-dark=true]:after{opacity:1}
+.motionsPage .demoHint{text-align:center}
+@keyframes motionTaps{0%,18%{opacity:1;transform:scale(.6)}16%,17%,38%,100%{opacity:0;transform:scale(1.85)}}
+@media(prefers-reduced-motion:reduce){.motionDemo:before{animation:none}.motionDemo:after{transition:none}}

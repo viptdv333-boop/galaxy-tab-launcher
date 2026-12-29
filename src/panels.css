@@ -1,0 +1,126 @@
+/* The transparent dock has its own always-on-top window. Match the reserved
+   work-area height while keeping its icons at the original size. */
+:root{--height:clamp(40px,calc(4.2vh + 8px),60px)}
+:root.edgeMode .bar,:root.edgeMode.onDesktop .bar,.screen .bar{
+  background:rgba(15,17,24,.12);color:white
+}
+:root.edgeMode .bar .shortcuts .symbol{--icon:clamp(32px,calc(100vh - 8px),50px)}
+:root.edgeMode .bar .navigation svg,.edgeMode .dots{filter:drop-shadow(0 1px 2px #000b)}
+:root.edgeMode .dots i{background:white}
+
+.bar .navigation .key:hover,.bar .mini:hover,.bar .shortcuts .key:hover,.bar button:active{background:transparent}
+.edgeMode .bar .navigation .key:first-child svg{height:54%;width:auto}
+.edgeMode .bar .key,.edgeMode .bar .mini{height:100%}
+.screen .overlay.quick{padding:12px 12px 0}
+section.quick.glass{--size:clamp(45.6px,5.4vh,64.8px);width:min(96vw,clamp(398px,31vw,520px));max-height:calc(100vh - var(--height) - 24px);padding:12px 16px;overscroll-behavior:contain}
+.quick.glass header{gap:5px;padding:0}
+.quick.glass .key{width:var(--size);height:var(--size)}
+.quick.glass header .key{width:40px;height:40px}
+.quick.glass svg{width:1.92em;height:1.92em}
+.quick.glass header svg{width:1.62em;height:1.62em}
+.quick.glass .switches{padding:12px 13px;gap:clamp(10px,1.5vh,18px) 14px}
+.quick.glass .radios{gap:10px}
+.quick.glass .radios>div{padding:5px 8px}
+.quick.glass .slider{padding:3px 9px;gap:9px}
+.quick.glass .links{gap:8px 10px}
+.quick.glass .links button{min-height:40px;border-radius:21px}
+.quick.glass .exitWindows{min-height:38px;padding:0 10px;border-radius:22px;background:#c9e5ff24;font-weight:600;white-space:nowrap}
+.quick.glass .exitWindows svg{color:#8eccff}
+[data-theme=light] .quick.glass .exitWindows{background:#dce9ff;color:#173976}
+[data-theme=light] .quick.glass .exitWindows svg{color:#1964dc}
+.quick.glass .exitWindows:hover{background:#548cdb66}
+.shadeMode body{background:transparent}
+.screen .overlay.quick{z-index:6}
+.status .cornerPull,.shadeMode .cornerPull{
+  touch-action:none;cursor:default;background:transparent;transform:none;transition:none;
+  border-radius:0;outline:none;justify-content:flex-end;
+}
+.status .cornerPull{width:50%;height:44px;align-items:flex-start;padding-top:7px}
+.shadeMode .cornerPull{position:absolute;top:0;right:0;width:50%;height:100%;background:rgba(0,0,0,.004)}
+.quickTime{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
+.quickTime span{font-size:11px;opacity:.8}
+.quickBattery{display:flex;align-items:center;gap:10px;min-height:43px;padding:5px 12px;border:0;border-radius:20px;background:#ffffff12;color:inherit;text-align:left;cursor:pointer}
+.quickBattery>svg:first-child{width:23px;height:23px;flex:none}
+.quickBattery>span{display:flex;flex:1;align-items:baseline;gap:9px;min-width:0}
+.quickBattery small{opacity:.75;font-size:12px}
+.quickBattery>svg:last-child:not(:first-child){width:16px;height:16px;opacity:.7}
+.quick>.quickBattery{width:100%;margin:8px 0}
+.quickBattery.compact{min-height:34px;margin:0 0 6px auto;padding:4px 10px}
+.batteryIndicator{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:inherit;font-size:12px;font-weight:600;background:none;border:0;padding:0}
+.batteryIndicator svg{flex:none;overflow:visible}
+.batteryIndicator.charging{color:#37c85c}
+.quick>.batteryIndicator{margin:8px 0 8px auto;min-height:30px;padding:4px 8px}
+[data-theme=light] .quickBattery{background:#26324a12}
+.quick.glass header .powerOff{color:#ffb3ad;background:#ff716421}
+[data-theme=light] .quick.glass header .powerOff{color:#ac2520;background:#ffe3df}
+.quick.glass header .powerOff:hover{background:#db423c;color:white}
+@media(max-width:365px){.quick.glass header .key{width:34px}.quick.glass .exitWindows{font-size:11px}}
+.shadeBody{height:100vh;display:flex;justify-content:center;align-items:flex-start}
+.shadeBody section.quick.glass{width:100%;max-height:100%;background:#333239fa;backdrop-filter:none;animation:shadeOpen .15s ease-out}
+[data-theme=light] .shadeBody section.quick.glass{background:#f8f8fcfa}
+@keyframes shadeOpen{from{transform:translateY(-10px);opacity:.4}to{transform:none;opacity:1}}
+@media(max-width:365px){.quick.glass header>span{display:none}.quick.glass header{gap:2px}.quick.glass .exitWindows{padding:0 6px}}
+@media(max-height:720px){
+  .quick.glass .switches{padding:9px 10px;row-gap:10px}
+  .quick.glass .links button{min-height:37px}
+  .quick.glass .links,.quick.glass .radios,.quick.glass .switches,.quick.glass .slider,.quick.glass .themePicker{margin-top:6px}
+}
+
+.shadeMode .leftPull{right:auto;left:0}
+.status .leftPull{justify-content:flex-start}
+.screen{touch-action:manipulation}
+/* Keep vertical list scrolling native while allowing panel switches by
+   horizontal touch. Header drags are handled by the panel itself. */
+.quick.glass,.inbox.glass{touch-action:pan-y}
+.quick.glass header,.inbox.glass header{touch-action:none}
+.shadeGrip{width:100%;height:31px;margin:-10px 0 1px;display:grid;place-items:center;touch-action:none}
+.shadeGrip i{background:currentColor;opacity:.38;border-radius:4px;width:48px;height:5px}
+.dragBadge{position:fixed;top:-70px;left:-33px;z-index:12;pointer-events:none;opacity:.9;--icon:66px;filter:drop-shadow(0 6px 12px #0005)}
+.screen .menu button{min-height:50px}
+.screen .menu{touch-action:manipulation}
+.screen .tile{width:min(100%,max(15vh,74%));justify-self:center}
+
+.bar .navigation,.bar .key,.bar .mini{touch-action:none}
+.bar{touch-action:none}
+@media(max-width:860px){.bar,.bar .shortcuts,.bar .shortcuts .mini,.bar .shortcuts .key{touch-action:pan-x}}
+.screen .personal footer{position:sticky;bottom:-17px;background:#24242a;padding:8px 0;z-index:1}
+[data-theme=light] .screen .personal footer{background:#f7f7fc}
+
+.bar .navigation svg,.quick button svg{pointer-events:none}
+.quick button{touch-action:manipulation}
+.quick input[type=range]{touch-action:none}
+
+.screen .overlay.notifications{place-items:start start;z-index:6;padding:12px}
+.inbox.glass{
+  width:min(100%,clamp(398px,31vw,520px));height:min(100%,780px);min-height:0;
+  display:flex;flex-direction:column;padding:10px 12px 0;overflow:hidden;
+  border-radius:29px;background:#302f38c9;animation:shadeOpen .16s ease-out;
+}
+.screen .overlay.notifications{grid-template-rows:minmax(0,1fr)}
+.shadeBody .inbox.glass{width:100%;height:100%;background:#303039fa;backdrop-filter:none}
+[data-theme=light] .inbox.glass{background:#f5f5fbf7;color:#232430}
+.inbox header{padding:0 2px 0 10px}
+.inbox header .key,.inbox .noticeCard .key{width:44px;height:44px;touch-action:manipulation}
+.inbox header .key{background:#ffffff13}
+.inbox h2{font-size:15px;font-weight:600;margin:18px 10px 10px}
+.inbox .shadeGrip{flex:none}
+.inboxBottom .shadeGrip{margin:0}
+.inbox .noticeList{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+.inbox .noticeCard{display:flex;align-items:flex-start;border-radius:21px;background:#ffffff16;margin-bottom:6px;touch-action:pan-y}
+.inbox .noticeText{display:flex;flex:1;min-width:0;text-align:left;align-items:flex-start;gap:10px;padding:14px 0 14px 14px;touch-action:pan-y;border-radius:20px;transform:none}
+.inbox .noticeBell,.inbox .noticeText img{flex:none;width:33px;height:33px;border-radius:11px;object-fit:contain}
+.inbox .noticeBell{display:grid;place-items:center;background:#477be3;color:white}
+.noticeCopy{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.4}
+.noticeCopy strong,.noticeBody{display:block;white-space:pre-line}
+.noticeText[aria-expanded=false] .noticeBody,.noticeText[aria-expanded=false] strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.noticeSource{display:flex;justify-content:space-between;gap:6px;opacity:.76;font-size:12px;margin-bottom:3px}
+.noticeSource time{white-space:nowrap}
+.noticeBody{opacity:.88;font-size:13px}
+.inbox .noticeEmpty{flex:1;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;opacity:.85}
+.inbox .noticeEmpty button{min-height:44px;padding:0 20px;border-radius:24px;background:#688fff44}
+[data-theme=light] .inbox .noticeCard,[data-theme=light] .inbox header .key{background:#fff}
+.inbox .key:hover{background:#809dea40}
+
+/* Repeat only the bottom strip of the same wallpaper behind the solid dock. */
+.screen.dockWallpaper{position:fixed;inset:auto 0 0;height:var(--monitorHeight,100vh);pointer-events:none}
+.edgeMode body{background:#23283b}

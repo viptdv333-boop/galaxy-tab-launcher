@@ -1,0 +1,35 @@
+.compactLink,.miniPrefs,.miniOrder,.miniPicked{background:var(--soft);border-radius:20px}
+.compactLink{width:100%;padding:12px 16px;justify-content:space-between;text-align:left;line-height:1.4}
+.miniTools,.miniOrder,.miniPicked,.miniMedia,.miniPrefs button{display:flex;align-items:center}
+.miniTools{gap:8px;margin-top:7px}
+.quick.glass .miniTools svg{width:26px;height:26px;padding:5px;border-radius:50%;color:var(--highlight);background:var(--active)}
+.miniPrefs button,.miniPicked{width:100%;min-height:55px;justify-content:space-between;padding:0 14px;text-align:left;border-radius:18px}
+.miniPrefs button+button{border-top:1px solid #89899529}
+.miniPrefs i{flex:none;background:#89899c83;width:42px;height:25px;padding:3px;border-radius:18px}
+.miniPrefs button[aria-checked=true] i{background:#3478ec}
+.miniPrefs i:before{content:'';display:block;width:19px;height:19px;border-radius:50%;background:white;transition:transform .15s}
+.miniPrefs button[aria-checked=true] i:before{transform:translateX(17px)}
+.miniOrder{justify-content:space-evenly;gap:5px;padding:13px 6px}
+.miniOrder button{width:49px;max-width:17%;min-width:0;aspect-ratio:1;touch-action:none;border-radius:50%;background:var(--soft)}
+.miniOrder button[aria-pressed=true],.miniOrder button.drop{outline:2px solid var(--highlight);color:var(--highlight);background:var(--active)}
+.miniPicked{margin-top:6px}
+.miniPicked button{color:var(--highlight);min-height:48px;min-width:68px}
+.miniPicked button:disabled,.compactEdit .availableTools button:disabled{opacity:.55}
+.compactEdit .availableTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.compactEdit .availableTools button{overflow-wrap:anywhere}
+.miniMedia{gap:8px;margin-top:9px}
+.miniMedia button{border-radius:32px;flex:1;min-height:44px;background:var(--soft);font-weight:500;font-size:13px}
+.miniMedia svg{width:18px;height:18px}
+.inbox .miniPanel{--size:44px;--soft:var(--wash);flex:none;container-type:inline-size;touch-action:none}
+.inbox .quickCompact{gap:4px;justify-content:space-evenly}
+.inbox .quickCompact .key{flex:0 1 49px;width:auto;height:auto;aspect-ratio:1;min-width:0}
+.inbox .quickCompact .key[aria-label="Раскрыть панель"]{background:transparent;flex-basis:43px}
+.inbox .miniPanel .slider{padding:4px 8px;gap:7px}
+.inbox .miniPanel .slider input{height:36px;touch-action:none}
+.inbox .miniPanel .slider .key{width:43px;height:43px;border-radius:50%}
+.inbox .miniPanel .slider span{font-size:13px;min-width:38px}
+@container (width<332px){
+  .inbox .quickCompact{gap:3px}
+  .inbox .quickCompact .key svg{width:20px;height:20px}
+  .miniMedia svg{display:none}
+}

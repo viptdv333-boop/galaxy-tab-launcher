@@ -1,0 +1,36 @@
+:is(.inbox,.archiveSettings) .archivePage{scroll-padding-block:62px 14px;overflow-wrap:anywhere}
+:is(.inbox,.archiveSettings) .archivePage header{min-height:50px;height:auto;margin-bottom:12px;padding-right:10px}
+:is(.inbox,.archiveSettings) .archivePage header strong{font-size:18px;line-height:1.25;white-space:normal}
+:is(.inbox,.archiveSettings) .archivePage button{touch-action:pan-y;height:auto;border-radius:18px}
+:is(.inbox,.archiveSettings) .archivePage .ownerPref button{padding:10px 18px;min-height:59px;font-size:16px;font-weight:600}
+.archivePage .ownerPref [aria-checked=true]{color:var(--detail);background:var(--picked)}
+.archivePage h3{font-size:14px;font-weight:600;opacity:.82;margin:22px 10px 8px}
+.archiveEmpty{text-align:center;line-height:1.45;font-size:14px;margin:16% 6%}
+.archiveEmpty svg{width:46px;height:46px;stroke-width:1.45;opacity:.72}
+.archiveEmpty b{display:block;margin-top:15px;font-size:17px}
+.archiveEmpty p{opacity:.82}
+.archiveList,.archiveQuestion{background:var(--card);border-radius:22px;overflow:hidden}
+.archiveList>div+div,.archiveRow+.archiveRow{border-top:1px solid #90909835}
+.archiveList .appMark{width:32px;height:32px;flex:none}
+.archiveList .appMark img{width:100%;height:100%;border-radius:25%}
+:is(.inbox,.archiveSettings) .archiveGroup,:is(.inbox,.archiveSettings) .archiveRow>button:first-child{min-height:57px;padding:11px 13px;gap:12px;text-align:left;width:100%;justify-content:start}
+.archiveGroup>span:not(.appMark),.archiveRow>button>span:not(.appMark){flex:1;min-width:0}
+.archiveGroup small{color:var(--detail);font-size:14px}
+.archiveGroup>svg{width:18px;flex:none}
+.archiveRow>button:first-child{align-items:flex-start;font-size:14px;line-height:1.34}
+.archiveRow small{display:flex;align-items:baseline;gap:5px;opacity:.76;font-size:12px;margin-bottom:4px}
+.archiveRow time{margin-left:auto;flex:none}
+.archiveRow b,.archiveRow span>span{display:block;font-weight:600;white-space:pre-line}
+.archiveRow span>span{font-weight:400;margin-top:3px}
+.archiveRow [aria-expanded=false] :is(b,span>span){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:is(.inbox,.archiveSettings) .archiveRow button.archiveOpen,:is(.inbox,.archiveSettings) .archiveClear{font-weight:600;color:var(--detail);margin:0 auto 8px;min-height:44px;padding-inline:15px}
+:is(.inbox,.archiveSettings) .archiveClear{margin-top:15px}
+.archiveQuestion{padding:22px 18px 10px;line-height:1.45}
+.archiveQuestion strong{font-size:18px}
+.archiveQuestion footer{display:flex;align-items:center}
+.archiveQuestion footer button{flex:1;min-height:50px;font-weight:600}
+.archiveQuestion footer button+button{color:var(--detail)}
+
+.prefApp .archiveSettings{--card:var(--soft);--detail:var(--highlight);--picked:var(--active);--wash:var(--touch)}
+.prefApp .archiveSettings .noticeSettings header{top:0;background:var(--opaque);border-radius:0;display:flex;align-items:center;gap:8px}
+.prefApp .archiveSettings .archivePage header button{width:44px;height:44px;flex:none}

@@ -1,0 +1,84 @@
+.finderMatches,.finderSuggestions{width:min(100%,620px);min-height:0;display:flex;flex-direction:column;flex:1;margin:0 0 12px;--tint:#ffffff10}
+[data-theme=light] .finderMatches,[data-theme=light] .finderSuggestions{--tint:#2723320d}
+.finderMatches h2{font-size:20px;font-weight:600;margin:12px 16px 16px}
+.finderMatches>div{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;background:var(--tint);border-radius:24px;scrollbar-width:thin}
+.finderMatches button{width:100%;min-height:64px;padding:9px 18px;text-align:left;gap:14px;justify-content:flex-start;touch-action:pan-y}
+.finderMatches button+button{border-top:1px solid var(--tint)}
+.finderMatches button>svg{opacity:.55;flex:none}
+.finderMatches button>i{flex:none;color:white;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.finderMatches span{flex:1;font-size:15px;line-height:1.25;min-width:0}
+.finderMatches small{display:block;font-size:12px;opacity:.69;margin-top:3px}
+.finderMatches.compact,.finderSuggestions{flex:none;width:100%;margin:2px 0 7px}
+.finderMatches.compact>div,.finderSuggestions{display:flex;flex-direction:row;overflow:auto hidden;gap:8px;touch-action:pan-x;scrollbar-width:none;background:none;border-radius:18px;justify-content:safe center}
+.finderMatches.compact button{width:min(290px,85%);min-height:54px;flex:none;border:none;border-radius:18px;background:var(--tint);padding:7px 12px;gap:10px;touch-action:pan-x}
+.finderMatches.compact span,.finderMatches.compact small,.finderSuggestions button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finderMatches.compact span{font-size:14px}
+.finderSuggestions button{background:var(--tint);border-radius:18px;padding:7px 12px;gap:10px;font-size:13px;max-width:170px;flex:none;touch-action:pan-x;--icon:34px}
+.finderSuggestions button .symbol{width:34px;height:34px;color:white}
+.catalog .drawerFoot .finderClear{width:44px;height:44px;flex:none;margin-right:-10px;border-radius:50%}
+.catalog .drawerFoot label:focus-within{border-color:#78aafa}
+@media(prefers-reduced-motion:no-preference){.finderReveal{animation:finderPulse .68s ease-in-out 2}}
+@keyframes finderPulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 9px #66b2ff)}}
+
+.finderHistory{display:flex;align-items:center;gap:5px;min-width:0;width:100%;max-width:720px;justify-content:center;flex:none;margin-bottom:6px}
+.finderHistory>div,.finderHistory>div>div{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain}
+.finderHistory>div>div{background:#85869629;border-radius:30px;flex:none;gap:0}
+.finderHistory button{min-width:44px;height:44px;flex:none;border-radius:24px;gap:8px;font-size:14px;touch-action:pan-x}
+.finderHistory button:first-child{padding:0 4px 0 14px}
+.finderHistory span{white-space:nowrap;text-overflow:ellipsis;max-width:min(210px,38vw);overflow:hidden}
+.finderHistory svg{opacity:.76}
+.finderOptions{margin:auto;width:min(440px,92vw);max-height:80vh;border:0;padding:0;border-radius:30px;background:#18181d;color:#fafaff;box-shadow:0 10px 48px #0004;overscroll-behavior:contain;touch-action:pan-y;--accent:#92bcff}
+.finderOptions::backdrop{background:#03051475}
+[data-theme=light] .finderOptions{background:#f4f4f8;color:#16161b;--accent:#165bca}
+.finderOptions>div{padding:18px}
+.finderOptions h2{display:flex;align-items:center;font-weight:600;font-size:21px;margin:0 0 14px;min-height:46px}
+.finderOptions button{min-width:46px;min-height:46px;border-radius:22px;font-size:16px}
+.finderOptions section{border-radius:24px;background:#85859621;overflow:hidden}
+.finderOptions section button{width:100%;text-align:left;gap:16px;justify-content:space-between;min-height:66px;padding:14px 18px;touch-action:pan-y}
+.finderOptions section button+button{border-top:1px solid #85859632;border-radius:0}
+.finderOptions small{display:block;font-size:13px;opacity:.7;margin-top:4px;line-height:1.3}
+:is(.finderOptions,.finderSources) button>i{flex:none;width:44px;border-radius:16px;background:#8c8d95;padding:3px}
+:is(.finderOptions,.finderSources) button>i:before{content:"";display:block;background:white;width:20px;height:20px;border-radius:50%;box-shadow:0 1px 3px #0002}
+:is(.finderOptions,.finderSources) [aria-checked=true]>i{background:#286bdf}
+:is(.finderOptions,.finderSources) [aria-checked=true]>i:before{transform:translateX(18px)}
+.finderOptions [data-clear-finder]{width:100%;color:var(--accent);margin-top:10px}
+.finderOptions [disabled]{opacity:.46}
+.finderOptions footer{display:flex;align-items:center}
+.finderOptions footer button{flex:1;color:var(--accent);font-weight:600}
+.finderOptions footer [data-erase]{color:#fa585b}
+.finderOptions footer:before{content:"";order:1;width:1px;height:20px;background:#85859660}
+.finderOptions footer button:last-child{order:2}
+.screen .catalog.findOnly:has(.finderHistory){max-height:340px}
+.screen .findOnly .drawerFoot .drawerMore{margin-right:0;flex:none}
+@media(max-height:640px){
+ .screen .findOnly .finderHistory~.drawerFoot{margin-top:0}
+}
+
+.screen .finderSources{padding-bottom:16px;max-height:calc(100% - 12px)}
+.finderSources .sourceList{flex:1;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;margin-top:14px;background:var(--surface);border-radius:22px;--icon:36px}
+.sourceList button{display:flex;align-items:center;width:100%;min-height:62px;gap:14px;padding:11px 18px;font-size:16px;text-align:left;touch-action:pan-y}
+.sourceList button+button{border-top:1px solid #83869830}
+.sourceList button>span:nth-last-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.sourceList small{display:block;font-size:13px;opacity:.75;line-height:1.3;margin-top:4px}
+.sourceList b{color:var(--action);margin-left:5px;font-size:14px;font-weight:500}
+.sourceList p{text-align:center;opacity:.8;padding:30px}
+.sourceList button>svg{flex:none;margin:0 5px;color:var(--action)}
+.sourceList .symbol,.finderMatches [data-window] .symbol{width:36px;height:36px;flex:none;color:white}
+.finderMatches [data-window]>span:nth-last-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+[data-touch-keys=fixed] .screen .overlay.apps .finderSources{
+  align-self:start;margin-top:8px;height:min(780px,calc(100% - var(--keyH) - 16px))
+}
+
+.screen>.pages:has(.homeFinder){height:44px;bottom:calc(9.2vh - 22px);gap:1px}
+.screen>.pages button.homeFinder{width:44px;height:44px;opacity:1;margin-left:6px;border-radius:50%;background:radial-gradient(circle,#11132142 0 53%,transparent 55%);color:#fff;flex:none}
+.screen>.pages .homeFinder:active{transform:scale(.91)}
+.finderFile{display:flex;align-items:center;min-width:0;--icon:36px}
+.finderFile + *,.finderMatches button+.finderFile{border-top:1px solid var(--tint)}
+.finderFile .fileTile{width:36px;height:36px;color:white;flex:none}
+.finderMatches .finderFile [data-find-file]{min-width:0;flex:1;padding-right:4px}
+.finderFile [data-find-file]>span:last-child,.finderFile small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finderMatches .finderFile [data-file-location]{width:52px;min-height:46px;padding:0;justify-content:center;flex:none;border:0;border-left:1px solid var(--tint)}
+.finderMatches.compact .finderFile{width:min(310px,89%);flex:none;background:var(--tint);border-radius:18px;border:0;touch-action:pan-x}
+.finderMatches.compact .finderFile button{background:none;touch-action:pan-x}
+.finderSources .sourceList button:disabled{opacity:.5}

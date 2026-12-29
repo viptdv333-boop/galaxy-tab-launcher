@@ -1,0 +1,31 @@
+.screen .hideApps{--action:#8ab7ff;--surface:#ffffff0e;display:flex;flex-direction:column;width:min(93vw,558px);height:min(86vh,780px);padding:8px 16px 6px;background:#1a1b21f7;color:#fafaff;border-radius:28px;overflow:hidden}
+[data-theme=light] .screen .hideApps{--action:#185fc9;--surface:#fff;background:#f4f5fa;color:#20212a}
+.hideApps header,.hideApps label,.hideApps footer,.hideApps h3{display:flex;align-items:center;flex:none}
+.hideApps header{height:56px;gap:5px;font-size:clamp(17px,3vw,21px)}
+.hideApps header strong{font-size:clamp(18px,3vw,22px);font-weight:600}
+.hideApps header button,.hideApps label button{width:44px;height:44px;border-radius:50%}
+.hideApps label{height:44px;background:#9496aa24;border-radius:32px;padding:0 4px 0 17px;gap:10px}
+.hideApps input{font-size:16px;flex:1;min-width:0;color:inherit}
+.hideApps input::placeholder{color:inherit;opacity:.6}
+.hideApps input::-webkit-search-cancel-button{display:none}
+.hideApps h3{margin:11px 14px 6px;font-size:14px;line-height:21px;gap:6px;font-weight:600;color:inherit}
+.hideApps h3 span{color:var(--action)}
+.hiddenStrip,.hiddenList{background:var(--surface);border-radius:21px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#87899855 transparent}
+.hiddenStrip{--icon:43px;display:flex;gap:6px;flex:none;overflow-x:auto;touch-action:pan-x;padding:8px 10px}
+.hiddenStrip button{position:relative;display:grid;justify-items:center;gap:6px;flex:0 0 84px;padding:3px 0;border-radius:14px;touch-action:pan-x}
+.hiddenStrip button>span:last-child{max-width:82px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hiddenStrip button>i,.hiddenList button>i{display:grid;place-items:center;border-radius:50%;flex:none}
+.hiddenStrip button>i{width:20px;height:20px;position:absolute;right:11px;top:0;background:#ed4857;color:white}
+.hiddenList{--icon:38px;flex:1;overflow-y:auto;touch-action:pan-y;min-height:48px}
+.hiddenList button{position:relative;display:flex;justify-content:flex-start;width:100%;min-height:60px;gap:15px;padding:8px 16px;text-align:left;touch-action:pan-y}
+.hiddenList button>span:last-child{font-size:16px;overflow-wrap:anywhere;line-height:1.3}
+.hiddenList button+button:after{content:"";height:1px;position:absolute;top:0;left:106px;right:14px;background:#9293a12c}
+.hiddenList button>i{width:22px;height:22px;border:1.5px solid #9899a2}
+.hiddenList [aria-checked=true]>i{background:#3478ec;border-color:transparent;color:white}
+.hiddenList p{text-align:center;margin:24px}
+.hideApps footer{height:56px;justify-content:center}
+.hideApps footer button{width:46%;height:46px;font-size:16px;font-weight:600;border-radius:25px}
+.hideApps footer button:last-child{color:var(--action)}
+.hideApps footer:before{content:"";height:20px;width:1px;background:#91939952;position:absolute}
+.hideApps button:active{background:#87889129;transform:none}
+@media(max-height:520px){.screen .hideApps{height:calc(100vh - var(--height) - 8px);padding:4px 10px}.hideApps header,.hideApps footer{height:44px}.hideApps h3{margin:3px 12px}.hiddenStrip{--icon:34px;padding:2px 8px}.hiddenStrip button>span:last-child{display:none}}

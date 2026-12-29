@@ -1,0 +1,57 @@
+.edgeLayout{display:flex;align-items:center;gap:16px;margin:2px 16px 12px;flex:none;container-type:inline-size;--icon:36px}
+.edgeLayout .layoutArea{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:18px;background:var(--line);height:clamp(136px,24vh,180px)}
+.layoutArea button[data-pane]{position:absolute;min-width:0;min-height:0;border:2px solid transparent;
+  padding:0;overflow:hidden;border-radius:12px;background:var(--card) padding-box;touch-action:none;container-type:size}
+.layoutArea button[data-pane] .symbol{--icon:min(36px,80cqw,78cqh);pointer-events:none}
+.layoutArea button[data-over],.layoutArea button[data-pane]:active{background-color:#438eff48}
+.layoutArea button[data-pane]:disabled{color:var(--fg);opacity:.55}
+.layoutGrip{position:absolute;display:grid;place-items:center;touch-action:none}
+.layoutGrip[data-x=true]{width:24px;top:0;bottom:0;transform:translateX(-50%);cursor:ew-resize}
+.layoutGrip[data-x=false]{height:24px;left:0;right:0;transform:translateY(-50%);cursor:ns-resize}
+.layoutGrip i{border-radius:4px;background:var(--accent);width:5px;height:28px;max-height:72%;max-width:72%;pointer-events:none}
+.layoutGrip[data-x=false] i{width:28px;height:5px}
+.layoutGrip:active i,.layoutGrip:focus-visible i{box-shadow:0 0 0 6px #438eff36}
+.layoutTools{display:grid;gap:6px;flex:none}
+.layoutTools>div{display:grid;grid-template-columns:repeat(3,48px);justify-content:center;gap:4px}
+.layoutTools>div:has(>button:only-child),.layoutTools>div:not(:has(>button:nth-child(3))){grid-template-columns:repeat(2,52px)}
+.layoutTools button{border-radius:15px}
+.layoutTools button[aria-pressed=true]{background:#4285ee30;color:var(--accent)}
+.layoutTools button span{display:block;position:relative;width:29px;height:24px;overflow:hidden;border-radius:5px}
+.layoutTools button i{position:absolute;background:currentColor;border-radius:3px;clip-path:inset(1px round 2px);opacity:.63}
+.layoutTools button i:first-child{opacity:1}
+.edgeLayer[data-wide=true]:has([data-composing]) .edgeRail{opacity:.58}
+@container(max-width:390px){
+  .edgeLayout .layoutTools>div{grid-template-columns:repeat(2,44px);gap:0}
+  .edgeLayout .layoutTools{gap:0}
+  .edgeLayout .layoutArea{height:174px}
+}
+@media(max-width:640px){
+  .edgeLayer[data-wide=true]:has([data-composing]) .edgeRail{display:none}
+  .edgeSheet[data-composing] header strong{font-size:16px}
+}
+@media(max-height:515px){
+  .edgeSheet[data-composing] header,.edgeSheet[data-composing] footer{padding-block:0}
+  .edgeSheet[data-composing] .edgeLayout{margin-block:0 5px}
+  .edgeSheet[data-composing] .layoutArea{height:112px}
+  .edgeSheet[data-composing] .layoutTools{display:flex;align-items:center;gap:2px}
+  .edgeSheet[data-composing] .layoutTools>div{grid-template-columns:repeat(3,44px);gap:0}
+  .edgeSheet[data-composing] .layoutTools>div:last-child{grid-template-columns:44px}
+  .edgeSheet[data-composing] .edgeSearch{margin-block:0}
+}
+
+.layoutGrip span{display:none;pointer-events:none;position:absolute;background:var(--fg);color:var(--sheet);padding:4px 9px;border-radius:14px;font-size:13px;font-variant-numeric:tabular-nums}
+.layoutGrip:active,.layoutGrip:focus-visible{z-index:1}
+.layoutGrip:active span,.layoutGrip:focus-visible span{display:block}
+.edgeSheet[data-composing] .edgeList button:disabled{opacity:.45}
+.edgeSheet[data-composing] button:disabled{cursor:default}
+
+.layoutArea button[data-new-browser]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--accent)}
+.layoutArea [data-new-browser] small{font-size:12px;line-height:1.1;text-align:center;white-space:normal}
+
+.layoutTools .layoutCopies button{position:relative;overflow:visible}
+.layoutTools .layoutCopies button .symbol{--icon:28px;width:28px;height:28px}
+.layoutCopies svg.lucide-plus{position:absolute;right:1px;bottom:2px;border-radius:50%;background:#2372de;color:white;stroke-width:3}
+.edgeSheet[data-composing] .edgeList button>b{min-width:22px;width:auto;padding:0 5px;font-variant-numeric:tabular-nums}
+@media(max-height:515px){
+  .edgeSheet[data-composing] .layoutTools:has(.layoutCopies)>div{grid-template-columns:44px}
+}

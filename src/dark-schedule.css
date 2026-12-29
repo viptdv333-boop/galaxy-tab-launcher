@@ -1,0 +1,22 @@
+.prefApp .nightSwitch[data-on=true]{background:var(--active)}
+.nightSwitch[data-on=true] .prefRow,.nightPrefs [aria-checked=true],.solarOptions .prefRow{color:var(--highlight)}
+.nightSwitch .prefRow{font-weight:600}
+.nightPrefs .prefRow[role=radio],.nightPrefs .solarOptions .prefRow{justify-content:flex-start;gap:12px}
+.nightPrefs [role=radio] i{
+  border-radius:50%;width:21px;height:21px;display:grid;place-items:center;flex:none;border:2px solid var(--sub)
+}
+.nightPrefs [role=radio][aria-checked=true] i{background:var(--highlight);color:var(--opaque);border-color:var(--highlight)}
+.nightPrefs [data-clock],.solarOptions{border-top:1px solid var(--line)}
+.nightPrefs [data-clock] small{font-variant-numeric:tabular-nums;font-size:14px}
+.nightPrefs p{font-size:13px;line-height:1.45;color:var(--sub);margin:10px 15px}
+.solarTimes{padding:12px 15px 2px;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--highlight)}
+.solarTimes span{display:flex;align-items:center;gap:7px}
+.solarTimes svg{width:19px}
+.nightPrefs footer,.nightPicker footer{display:flex;gap:8px;padding:6px 0;position:sticky;bottom:0;background:var(--opaque)}
+.nightPrefs footer button,.nightPicker footer button{font-size:15px;flex:1;min-height:46px;border-radius:24px;font-weight:600;background:var(--soft)}
+.nightPrefs footer button:last-child,.nightPicker footer button:last-child{background:var(--active);color:var(--highlight)}
+.nightPicker>div{width:min(100%,280px);display:flex;align-items:center;position:relative;gap:8px;margin:18px auto;font-size:22px}
+.nightPicker>div:before{position:absolute;content:"";inset:44px 0;background:var(--hi);border-radius:18px;pointer-events:none}
+.nightPicker .quietWheel{position:relative}
+.nightPicker footer{padding:8px;background:var(--soft)}
+.nightPicker footer button:first-child{background:transparent}

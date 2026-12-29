@@ -1,0 +1,206 @@
+.edgeLayer{
+  --fog:#303138f5;--sheet:#202127fc;--card:#38393ff2;--accent:#90baff;--fg:#f8f8fa;
+  --line:#90909747;--icon:46px;--rail:152px;
+  position:fixed;inset:0;color:var(--fg);display:flex;align-items:center;flex-direction:row-reverse;
+  justify-content:flex-start;background:#080c141c;padding:14px 17px;gap:14px;isolation:isolate;
+  animation:edgeFade .14s ease-out
+}
+[data-theme=light] .edgeLayer{--fog:#f9fafff2;--sheet:#f1f2f7fc;--card:#fff;--accent:#185cce;--fg:#16171c}
+.edgeLayer[data-left=true]{flex-direction:row}
+.edgeLayer[data-wide=true]{background:#05081752}
+.edgeRail,.edgeSheet{display:flex;position:relative;flex-direction:column;border:1px solid var(--line);
+  border-radius:30px;box-shadow:0 9px 38px #0003,0 2px 5px #0002;
+  max-height:100%;background:var(--fog);animation:edgeSlide .21s cubic-bezier(.13,.79,.24,1)}
+.edgeRail{width:var(--rail);flex:none;padding:11px;min-height:130px}
+.edgeLayer[data-left=true] .edgeRail{--direction:-1}
+@keyframes edgeSlide{from{transform:translateX(calc(104% * var(--direction,1)));opacity:0}}
+@keyframes edgeFade{from{opacity:0}}
+.edgeLayer button{font-size:15px;min-height:44px;min-width:44px;border-radius:22px;touch-action:manipulation}
+.edgeLayer button:active{background:#8996a629}
+.edgeStack,.edgeList,.edgeControls{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.edgeStack{padding:2px 0 7px}
+.edgeRecent,.edgePins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 0}
+.edgeRecent{border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:7px}
+.edgeItem{display:grid;position:relative;justify-items:center;border-radius:15px;min-width:0}
+.edgeItem[data-to]{background:#528dff66}
+.edgeItem>button:first-child{width:100%;min-height:64px;flex-direction:column;padding:8px 1px 4px;gap:3px;touch-action:none}
+.edgeItem small,.edgeList button>span:not(.symbol,.iconAnchor){display:block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.edgeItem .appCount{font-size:10px}
+.edgeLayer button.edgeRemove{position:absolute;right:-2px;top:-3px;width:33px;height:33px;min-width:0;min-height:0}
+.edgeRemove svg{color:white;background:#df4944;box-sizing:content-box;padding:2px;border:1px solid var(--fog);border-radius:50%}
+.edgeRail footer,.edgeSheet header,.edgeSheet footer,.edgeChoices,.edgeColors,.edgeSearch{display:flex;align-items:center;justify-content:space-around}
+.edgeRail footer{border-top:1px solid var(--line);padding-top:5px;flex:none}
+.edgeGear{position:absolute;right:calc(100% + 12px);bottom:4px;background:var(--fog);box-shadow:0 4px 15px #0002}
+.edgeLayer[data-left=true] .edgeGear{right:auto;left:calc(100% + 12px)}
+.edgeSheet{background:var(--sheet);width:min(590px,100%);height:min(760px,100%);min-width:0;overflow:hidden}
+.edgeSheet header{padding:11px 10px 7px;flex:none}
+.edgeSheet header strong{flex:1;font-size:20px;padding-left:6px}
+.edgeSheet footer{flex:none;padding:10px;justify-content:space-evenly;border-top:1px solid var(--line)}
+.edgeSheet footer button{padding:0 16px;color:var(--accent);font-weight:600}
+.edgeSearch{margin:4px 18px 10px;background:#85869028;gap:10px;padding:0 15px;border-radius:24px;flex:none}
+.edgeSearch input{height:44px;width:100%;min-width:0;user-select:text}
+.edgeList{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));align-content:start;
+  flex:1;padding:4px 14px;touch-action:pan-y}
+.edgeList button{flex-direction:column;min-width:0;padding:8px 5px;min-height:91px;position:relative}
+.edgeList button[aria-pressed=true]{background:#4f91ea32}
+.edgeList button>b{position:absolute;top:3px;right:12%;color:#fff;background:#2774ed;line-height:22px;border-radius:50%;width:22px}
+.edgeList button:disabled{opacity:.34}
+.edgeControls{padding:0 17px 18px;font-size:15px}
+.edgeControls section{background:var(--card);border-radius:22px;padding:2px 16px}
+.edgeControls section+section{margin-top:13px}
+.edgeControls h3{font-size:14px;opacity:.65;margin:18px 16px 7px}
+.edgeControls button[role=switch],.edgeControls label{border-radius:0;display:flex;align-items:center;
+  min-height:52px;gap:10px;width:100%;justify-content:space-between;text-align:left}
+.edgeControls section>*+*{border-top:1px solid var(--line)}
+.edgeControls button[role=switch] i{background:#86869098;border-radius:22px;flex:none;width:44px;padding:3px}
+.edgeControls button[role=switch] i:before{display:block;content:"";width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .16s}
+.edgeControls button[aria-checked=true] i{background:#2873ed}
+.edgeControls button[aria-checked=true] i:before{transform:translateX(18px)}
+.edgeControls input{accent-color:#438eff;flex:1;max-width:56%;min-width:70px;height:42px;touch-action:none}
+.edgeChoices{background:#8686922e;border-radius:24px;padding:3px;margin:12px 0}
+.edgeChoices button{flex:1}
+.edgeChoices [aria-pressed=true]{background:var(--sheet);color:var(--accent);font-weight:600}
+.edgeColors{flex-wrap:wrap;padding:7px 0}
+.edgeColors button{position:relative;isolation:isolate}
+.edgeColors button:before{position:absolute;content:"";width:29px;height:29px;border-radius:50%;background:var(--color);box-shadow:0 0 0 1px var(--line);z-index:-1}
+.edgeSample{position:fixed;right:0;pointer-events:none;border-radius:12px}
+.edgeLayer[data-left=true] .edgeSample{right:auto;left:0}
+.edgeLayer[data-drag=true] .edgeRail{opacity:0}
+.edgeLayer .dropPreview{z-index:2}
+.edgeError{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);border-radius:25px;background:#25252bf1;color:white;padding:13px 21px;pointer-events:none}
+@media(max-width:590px){
+  .edgeLayer[data-wide=true]{--rail:78px;gap:6px;padding:10px 9px}
+  .edgeLayer[data-wide=true] .edgeRail{padding:7px}
+  .edgeLayer[data-wide=true] :is(.edgePins,.edgeRecent){grid-template-columns:1fr}
+  .edgeLayer[data-wide=true] .edgeRail footer{flex-direction:column}
+  .edgeControls{padding:0 10px 12px}
+  .edgeSheet header strong{font-size:16px}
+  .edgeSheet header{padding:5px 3px}
+}
+@media(prefers-reduced-motion:reduce){.edgeLayer,.edgeLayer aside,.edgeSheet{animation:none}}
+
+.edgeLayer .symbol.files svg{stroke:#fff}
+[data-theme=light] .edgeLayer{color-scheme:light}
+.edgeLayer .edgeRemove{z-index:2}
+
+.edgeLayer .folderIcon:not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.edgeItem[data-to=merge]{background:#6899f880;box-shadow:inset 0 0 0 2px var(--accent)}
+.edgeItem[data-to=merge] .symbol{transform:scale(.84)}
+.edgeLayer[data-extract=true] .edgeRail{box-shadow:0 0 0 2px var(--accent),0 9px 38px #0004}
+.edgeLayer[data-drag=true] .edgeSheet{opacity:0}
+.edgeActionCover{position:absolute;inset:0;z-index:5;background:#090d151c;animation:edgeFade .13s ease-out}
+.edgeActions{width:min(263px,calc(100% - var(--rail) - 52px));position:absolute;
+  max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  right:calc(var(--rail) + 29px);border-radius:22px;background:var(--sheet);box-shadow:0 7px 25px #0003;
+  transform:translateY(-50%);padding:6px 10px;border:1px solid var(--line)}
+[data-left=true] .edgeActions{right:auto;left:calc(var(--rail) + 29px)}
+.edgeActions header,.edgeActions button{display:flex;align-items:center;gap:12px;text-align:left;padding:0 11px;min-height:49px;width:100%}
+.edgeActions header{border-bottom:1px solid var(--line);--icon:31px;margin-bottom:3px}
+.edgeActions header strong,.edgeGroup header strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.edgeActions button svg{width:21px;flex:none}
+.edgeActions header{padding-right:0}
+.edgeActions header button{width:46px;min-height:46px;flex:none;justify-content:center;padding:0;border-radius:50%}
+.edgeActions header button:last-child{margin-left:auto}
+.edgeActions header button:first-child{margin-left:-10px}
+.edgeActions button[data-place],.edgeActions button[data-side]{touch-action:pan-y}
+.edgeGroup header input{flex:1;min-width:0;font-weight:600;font-size:19px;min-height:43px;user-select:text}
+.edgeGroup header i{width:27px;height:27px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.edgeGroup:not(.picking){width:min(377px,100%);height:auto;max-height:min(600px,94%);border-radius:32px}
+.edgeGroup:not(.picking) .edgeList{grid-template-columns:repeat(3,minmax(0,1fr));flex:0 1 auto;padding:10px 9px 19px;--icon:56px}
+.edgeGroup:not(.picking) .edgeList button{touch-action:pan-y;gap:6px;min-height:97px}
+.edgeGroup .edgeList button .edgeMemberName{font-size:12px;text-align:center}
+.edgeGroup .edgeList button>b{display:grid;place-items:center;height:22px}
+.edgeGroup footer button{gap:7px;min-width:0}
+.edgeGroup footer button:disabled{opacity:.42}
+.edgeGroup>small{display:flex;justify-content:center;align-items:center;font-size:12px;gap:6px;opacity:.77;padding:0 16px 14px}
+.edgeGroup>small svg{flex:none}
+.edgeGroup .edgeColors{padding:0 14px 8px}
+.edgeLayer .edgeError{z-index:8}
+@media(max-width:480px){
+  .edgeActionCover{display:grid;place-items:center}
+  .edgeLayer .edgeActions{position:static;transform:none;width:min(252px,92%)}
+  .edgeGroup footer{padding:4px}
+  .edgeGroup footer button{font-size:13px;padding:0 5px}
+  .edgeGroup footer button svg{display:none}
+  .edgeGroup:not(.picking) .edgeList{--icon:clamp(38px,11vw,50px)}
+  .edgeGroup header input{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.edgeActionCover{animation:none}}
+
+.edgeRail,.edgeRail button:not(.edgeGear){touch-action:none}
+.edgeRail .edgeStack{min-height:0}
+.edgePages{display:flex;justify-content:center;gap:0;margin:-3px 0 -7px;flex:none}
+.edgeLayer .edgePages button{min-height:34px;min-width:40px}
+.edgePages i{height:7px;width:7px;background:currentColor;border-radius:10px;opacity:.35;transition:width .17s,opacity .17s}
+.edgePages [aria-pressed=true] i{width:17px;opacity:1}
+.edgePanelPicker>div{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.edgePanelPicker>div:first-child{margin-top:9px}
+.edgePanelPicker h3{margin:0 0 0 16px}
+.edgePanelPicker button{font-size:14px;color:var(--accent);padding:0 10px;gap:7px;font-weight:550}
+.edgePanelPicker button:disabled{opacity:.38}
+.edgePanelPicker>div:nth-child(2)>div{flex:1;min-width:0;display:grid;justify-items:center;background:var(--card);border-radius:22px;padding:5px}
+.edgePanelPicker button[role=checkbox]{width:100%;position:relative;min-height:89px;border-radius:18px;flex-direction:column;color:inherit}
+.edgePanelPicker [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--accent);background:#6b99ef13}
+.edgePanelPicker [aria-checked=true]:disabled{opacity:1}
+.edgePanelPicker [role=checkbox] b{width:20px;height:20px;position:absolute;top:9px;right:9px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.edgePanelPicker [aria-checked=true] b{background:#2774ed;color:white}
+.edgePanelPicker>small{display:block;margin:10px 13px 2px;line-height:1.38;opacity:.74}
+.edgeRail[data-face=tasks]{--rail:175px}
+.edgeTaskStack>strong{display:block;font-weight:600;text-align:center;font-size:16px;margin:5px auto 13px}
+.edgeTaskStack .edgeItem small{font-size:11px;white-space:normal;line-height:1.16;max-height:2.4em;overflow-wrap:anywhere}
+.edgeTaskStack .edgeItem>button:first-child{min-height:86px;justify-content:flex-start;gap:6px}
+.edgeLayer .actionIcon{width:43px;aspect-ratio:1;display:grid;place-items:center;flex:none;border-radius:32%;color:white;
+  background:linear-gradient(155deg,#ffffff24,transparent 65%,#13194024),var(--tint);box-shadow:0 2px 3px #0001,inset 0 1px 1px #ffffff26}
+.edgeTaskEditor p{margin:5px 21px 14px;font-size:14px;line-height:1.4;opacity:.78}
+.edgeTaskOptions{overflow-y:auto;padding:4px 14px 12px;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(233px,100%),1fr));gap:5px;align-content:start;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+.edgeTaskOptions button{padding:8px 12px;gap:11px;min-height:67px;font-weight:500;text-align:left;border-radius:17px;background:var(--card)}
+.edgeTaskOptions button[aria-pressed=true]{background:#5892ef25;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.edgeTaskOptions button span{flex:1}
+.edgeTaskOptions button small{display:block;opacity:.7;font-size:12px;margin-top:2px}
+.edgeTaskOptions button>svg{color:var(--accent);width:20px;flex:none}
+@media(prefers-reduced-motion:no-preference){
+  .edgeRail .edgeStack{animation:edgePageIn .2s ease-out}
+  @keyframes edgePageIn{from{opacity:.35;transform:translateX(calc(var(--direction,1) * 13px))}to{opacity:1;transform:none}}
+}
+@media(max-width:590px){
+  .edgeLayer[data-wide=true] .edgeRail[data-face=tasks]{--rail:94px}
+  .edgePanelPicker [role=checkbox] b{width:17px;height:17px;right:4px;top:6px}
+  .edgePanelPicker>div:nth-child(2){flex-wrap:wrap}
+  .edgePanelPicker>div:nth-child(2)>div{min-width:min(122px,100%)}
+  .edgeTaskEditor p{font-size:12px;margin:4px 10px 6px}
+  .edgeTaskOptions{padding:3px 6px}
+  .edgeTaskOptions button{font-size:13px;gap:6px;padding:5px}
+}
+
+.edgeFloatingAction{position:fixed;z-index:9;transform:translate(-50%,-70%) scale(1.2);filter:drop-shadow(0 5px 9px #0004);pointer-events:none}
+.edgeRail:has(.edgeFloatingAction){animation:none}
+
+.edgeDragTip,.edgeOrder p{font-size:14px;line-height:1.4;opacity:.75}
+.edgeControls .edgeDragTip{margin:0;padding:12px 0}
+.edgeOrder p{margin:4px 22px 16px}
+.edgeOrderRail{display:flex;align-items:center;justify-content:center;padding:12px 5%;gap:4%;overflow:auto;flex:1;scrollbar-width:none}
+.edgeOrderRail>div{flex:1;min-width:0;max-width:228px}
+.edgeOrder .edgeOrderCard{position:relative;flex-direction:column;gap:22px;width:100%;background:var(--card);padding:24px 4px;touch-action:none}
+.edgeOrderCard strong{font-weight:550;overflow-wrap:anywhere;max-width:100%}
+.edgeOrderCard[data-moving]{box-shadow:0 12px 28px #0004;z-index:1;outline:2px solid var(--accent)}
+.edgeOrderRail [data-over] .edgeOrderCard{opacity:.78}
+@media(prefers-reduced-motion:no-preference){.edgeOrderCard:not([data-moving]){transition:transform .16s ease-out,opacity .16s ease-out}}
+.edgeControls .edgeMarkerLink{width:100%;min-height:64px;gap:13px;text-align:left;justify-content:flex-start}
+.edgeMarkerLink span,.edgeMarkerControls label span{flex:1}
+.edgeMarkerLink small,.edgeMarkerControls small{color:var(--accent);display:block;margin-top:3px;font-size:13px;line-height:1.25}
+.edgeMarkerLink i{width:6px;height:31px;border-radius:5px;box-shadow:0 0 0 1px var(--line)}
+.edgeMarkerControls .edgeChoices button{min-height:44px}
+.edgeMarkerControls label:has(input:disabled){opacity:.46}
+.edgeMarkerControls input[type=range]{appearance:none;background:transparent}
+.edgeMarkerControls input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--line);border-radius:6px}
+.edgeMarkerControls input[type=range]::-webkit-slider-thumb{appearance:none;height:22px;width:22px;margin-top:-8px;background:var(--accent);border-radius:50%;box-shadow:0 1px 4px #0002}
+.edgeMarkerControls input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 10px #5595f339}
+.edgeMarkerControls .edgeColors{min-height:58px}
+.edgeOrderSample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(98px,94%);min-height:146px;gap:8px 6px;padding:14px 9px;align-content:center;place-items:center;border-radius:24px;background:var(--sheet);box-shadow:0 4px 13px #0002;pointer-events:none}
+.edgeOrderSample :is(.actionIcon,.symbol){--icon:34px;width:min(34px,100%);height:auto;aspect-ratio:1;border-radius:27%}
+.edgeOrderSample .actionIcon svg{width:56%;height:56%}
+.edgeOrderMoves{display:flex;align-items:center;justify-content:space-evenly;color:var(--accent);margin-top:12px}
+.edgeOrderMoves span{font-variant-numeric:tabular-nums}
+.edgeOrderMoves button:disabled{opacity:.25}
+@media(max-height:540px){.edgeOrderRail{align-items:flex-start}.edgeOrder .edgeOrderCard{padding:8px 4px;gap:6px}.edgeOrderSample{min-height:0;grid-auto-rows:26px}}
+@media(max-width:475px){.edgeOrderRail{padding:10px 3%;gap:3%}.edgeOrder .edgeOrderCard{font-size:13px}.edgeOrderMoves span{display:none}}

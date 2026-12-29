@@ -1,0 +1,26 @@
+.prefApp article:has(.toastOptions){scroll-padding-top:62px}
+.toastOptions p,.toastEmpty{color:var(--sub);font-size:13px;line-height:1.4;margin:8px 12px 15px}
+.toastEmpty{padding:22px 0;text-align:center}
+.toastOptions p[role=alert]{color:var(--highlight)}
+.toastOptions .prefLine>span{padding:14px 15px;flex:1}
+.toastOptions small{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+.toastOptions .prefRow:not(.toastSender) small,.toastOptions [aria-checked=true]:not([role=switch]){color:var(--highlight)}
+.prefApp .toastPrimary:has([aria-checked=true]){background:var(--active);color:var(--highlight)}
+.toastPrimary span{font-size:17px;font-weight:600}
+.toastPrimary .prefLine{min-height:62px}
+.toastOptions [role=switch]:disabled{opacity:.45}
+.toastSearch{display:flex;align-items:center;background:var(--soft);padding:0 5px 0 15px;border-radius:26px;gap:9px;color:var(--sub)}
+.toastSearch input{min-width:0;flex:1;height:46px;padding:0;font:inherit;font-size:15px;background:transparent;border:0;color:inherit;user-select:text}
+.toastSearch input::-webkit-search-cancel-button{display:none}
+.toastSearch button{width:44px;height:44px}
+.toastFilter{position:relative}
+.toastFilter button{min-height:46px;padding:0 13px;gap:6px;font-weight:600}
+.toastFilter [role=menu]{position:absolute;left:2px;top:0;padding:5px;width:min(212px,95%);border-radius:20px;background:var(--hi);box-shadow:0 4px 24px #0005;z-index:1}
+.toastFilter [role=menu] button{width:100%;justify-content:space-between;border-radius:15px;font-weight:500}
+.toastFilter:has([role=menu]){min-height:200px}
+.prefApp .toastOptions .toastSender{justify-content:flex-start;gap:12px;padding:10px 12px 10px 15px;min-height:61px}
+.toastOptions .appMark{display:grid;place-items:center;width:35px;height:35px;flex:none;border-radius:26%;overflow:hidden}
+.toastOptions .appMark>svg{padding:5px;background:var(--hi)}
+.toastOwner{display:flex;align-items:center;text-align:center;flex-direction:column;gap:6px;overflow-wrap:anywhere;padding:14px 6px 21px;font-size:18px}
+.toastOwner .appMark{height:54px;width:54px}
+.toastOwner .appMark>svg{padding:9px}

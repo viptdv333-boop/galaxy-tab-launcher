@@ -1,0 +1,27 @@
+.networkSignal{position:relative;display:grid;place-items:center;flex:none}
+.radioPage .networkSignal .lucide-lock-keyhole,.quick.glass .radioPage .networkSignal .lucide-lock-keyhole{width:14px;height:14px;position:absolute;right:-5px;bottom:-3px;padding:1px;background:var(--soft);border-radius:4px;stroke-width:2.5}
+.wifiList button[aria-current=true]{color:var(--highlight)}
+.radioPage button.networkHint{width:100%;min-height:62px;padding:13px 14px;font-size:14px;gap:12px;background:var(--active);border-radius:20px;text-align:left;color:var(--highlight)}
+.networkHint span{flex:1}
+.networkHint small,.wifiAdd small{display:block;font-weight:400;font-size:12px;line-height:1.4;color:var(--sub);margin-top:4px}
+.wifiDetails section,.wifiDetails dl,.wifiAdd{background:var(--soft);border-radius:22px;padding:16px}
+.wifiDetails section{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--highlight);padding:24px 12px}
+.wifiDetails section strong,.wifiAdd strong{font-size:17px;max-width:100%;overflow-wrap:anywhere}
+.wifiDetails dl>div{display:flex;align-items:center;flex-wrap:wrap;min-height:43px;gap:10px;justify-content:space-between;padding:6px 0}
+.wifiDetails dl>div+div{border-top:1px solid #9993}
+.wifiDetails dt{color:var(--sub)}
+.wifiDetails dd{margin:0;user-select:text;overflow-wrap:anywhere}
+.wifiAdd label{display:block;font-size:13px;font-weight:500;color:var(--sub);margin:14px 0 8px}
+.wifiAdd input,.wifiAdd select{width:100%;height:45px;min-width:0;user-select:text;padding:6px 2px;display:block;background:transparent;border:0;border-bottom:1px solid #9998;font:inherit;font-size:16px;color:#fcfcff;outline:none}
+.wifiAdd input:focus,.wifiAdd select:focus{border-bottom:2px solid var(--highlight)}
+.wifiAdd option{background:var(--opaque)}
+[data-theme=light] .wifiAdd :is(input,select){color:#17171b}
+.passField{display:flex;align-items:center}
+.passField button{width:46px;height:46px;flex:none;border-radius:50%}
+.wifiAdd button.radioToggle{background:none;padding:6px 0;min-height:48px;border-radius:12px;font-size:14px;font-weight:500}
+.wifiAdd footer{display:flex;align-items:center;gap:8px;margin-top:12px}
+.wifiAdd footer button{flex:1;background:var(--soft);border-radius:25px;height:47px;font-weight:600}
+.wifiAdd button[type=submit]{background:#2166d9;color:white}
+.wifiAdd p[role=alert]{color:#fc9f80}
+[data-theme=light] .wifiAdd p[role=alert]{color:#ab3219}
+.wifiAdd .radioToggle i{flex:none}

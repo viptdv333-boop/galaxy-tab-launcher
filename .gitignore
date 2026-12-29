@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+*.log
+*.bak
+*.next.exe
+.env*
+*.bak*
+*.backup*
+*.before*
+*.previous*
+*.precheck*
+*.log
+*.tmp

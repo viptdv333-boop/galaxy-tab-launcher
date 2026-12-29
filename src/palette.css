@@ -1,0 +1,69 @@
+.personal .paletteRow,.palettePage .paletteSwitch{display:flex;align-items:center;min-height:55px;gap:13px;width:100%;padding:9px 14px;background:#89899e20;border-radius:18px;margin-top:10px;font-size:15px;text-align:left;justify-content:flex-start;font-weight:500}
+.paletteRow>svg,.paletteSwitch i{margin-left:auto}
+.paletteChip{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(from 30deg,var(--pal-dark) 33%,var(--pal-fill) 33% 66%,var(--pal-second) 66%);box-shadow:0 0 0 1px #8989913d}
+.paletteChip svg{color:white;background:var(--pal-ink);border-radius:50%;padding:3px;width:23px;height:23px}
+.paletteRow .paletteChip{width:30px;height:30px}
+.screen .personal.palettePage{width:min(418px,96vw);padding:15px 18px}
+.palettePage header{gap:10px}
+.palettePage .paletteSwitch i{width:46px;height:27px;padding:3px;background:#858590;border-radius:24px;flex:none}
+.paletteSwitch i:before{content:"";display:block;width:21px;height:21px;border-radius:50%;background:white;transition:transform .16s}
+.paletteSwitch[aria-checked=true] i{background:var(--pal-fill)}
+.paletteSwitch[aria-checked=true] i:before{transform:translateX(19px)}
+.palettePage header+.paletteSwitch[aria-checked=true]{background:color-mix(in srgb,var(--pal-fill) 22%,transparent);color:var(--pal-dark)}
+[data-theme=light] .palettePage header+.paletteSwitch[aria-checked=true]{background:color-mix(in srgb,var(--pal-fill) 13%,white);color:var(--pal-light)}
+.palettePreview{display:flex;gap:10px;margin:18px auto 12px;max-width:332px}
+.palettePreview>div{flex:1;border-radius:19px;background:linear-gradient(150deg,var(--pal-paper),var(--pal-dark));padding:14px 10px;display:grid;gap:12px;place-items:center}
+.palettePreview>div+div{background:linear-gradient(135deg,var(--pal-ink),var(--pal-second))}
+.paletteKeys,.paletteApps{display:flex;gap:9px}
+.palettePreview i,.paletteCalendar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--pal-fill);color:white}
+.palettePreview i svg{width:19px;height:19px}
+.paletteKeys i:last-child{background:#fff9;color:var(--pal-ink)}
+.paletteSun{display:flex;align-items:center;border-radius:14px;height:24px;width:94%;background:linear-gradient(90deg,var(--pal-fill) 65%,#fff9 65%);color:white;padding:0 7px}
+.paletteCalendar{font-size:18px;font-weight:600;border-radius:10px;background:var(--pal-paper);color:var(--pal-ink)}
+.paletteApps i{background:#159951;border-radius:30%}
+.paletteApps i+i{background:#2477ee}
+.paletteApps i:last-child{background:#ececf2;color:#1f2030}
+.paletteApps.tinted i{background:var(--pal-paper);color:var(--pal-ink)}
+.palettePage p{font-size:14px;line-height:1.48;margin:15px 8px}
+.paletteTabs,.paletteChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.paletteTabs button{min-height:46px;font-weight:600;font-size:14px;opacity:.68;border-bottom:3px solid transparent}
+.paletteTabs button[aria-pressed=true]{border-bottom-color:currentColor;opacity:1;color:var(--pal-dark)}
+[data-theme=light] .paletteTabs button[aria-pressed=true]{color:var(--pal-light)}
+.paletteChoices{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:9px 0}
+.paletteChoices button{min-height:54px;border-radius:15px}
+.paletteChoices button[aria-pressed=true] i{outline:2px solid currentColor;outline-offset:3px}
+.screen .personal.palettePage footer button:last-child{background:var(--pal-fill);color:white}
+.palettePage footer button:disabled{opacity:.56}
+@media(max-width:380px){.screen .personal.palettePage{padding:12px}.paletteKeys,.paletteApps{gap:5px}.palettePreview>div{padding:10px 5px}}
+@media(prefers-reduced-motion:reduce){.paletteSwitch i:before{transition:none}}
+
+/* One shared palette across the desktop, separate dock, preferences and shade windows. */
+:root[data-palette]{--pal-text:var(--pal-dark);--pal-soft:color-mix(in srgb,var(--pal-fill) 28%,transparent);--pal-track:#ffffff38;--pal-key:var(--pal-paper);--pal-on:var(--pal-ink)}
+:root[data-palette][data-theme=light]{--pal-text:var(--pal-light);--pal-soft:color-mix(in srgb,var(--pal-fill) 12%,transparent);--pal-track:#1415222e;--pal-key:var(--pal-fill);--pal-on:white}
+:root[data-palette] :is(.prefApp,.quick.glass,.quickCompact,.inbox.glass,.activitySheet,.edgeLayer,.quietPage,.homeMode,.homePrefs,.homePrefs .deskAction,.navPrefs,.wLibrary){
+  --highlight:var(--pal-text);--detail:var(--pal-text);--accent:var(--pal-text);--pick:var(--pal-text);
+  --active:var(--pal-soft);--picked:var(--pal-soft);--modeSelect:var(--pal-soft)
+}
+:root[data-palette] :is(.prefApp,.personal,.edgeControls) input[type=range]{accent-color:var(--pal-key)}
+:root[data-palette] :is(.quick .on .key,.quick .key.on,.quickCompact .key.on,.themePicker button[aria-pressed=true]){background:var(--pal-key);color:var(--pal-on)}
+:root[data-palette] .slider input{background:linear-gradient(90deg,var(--pal-key) var(--p),var(--pal-track) var(--p))}
+:root[data-palette] :is(.personal .adjust b,.personal .gridChoices b,.drawerActions [aria-checked=true]){color:var(--pal-text)}
+:root[data-palette] :is(.personal .swatches button[aria-pressed=true],.personal .own:focus-within,button:focus-visible){outline-color:var(--pal-text)}
+:root[data-palette] :is(.quietMain button[aria-checked=true],.homePrefs>.multiPref[aria-checked=true],.navPrefs [role=radio][aria-checked=true],.edgeList button[aria-pressed=true]){background:var(--pal-soft)}
+:root[data-palette] .wheelBox:before{background:var(--pal-soft)}
+:root[data-palette] :is(.prefLine,.ownerPref,.edgeControls,.radioToggle,.homePrefs,.quietGroup) [aria-checked=true] i,
+:root[data-palette] .radioToggle[aria-checked=true] i,
+:root[data-palette] :is(.navPrefs [aria-checked=true] .radioDot,.hiddenList [aria-checked=true]>i,[aria-checked=true]>.modeCheck,.quietDays button[aria-pressed=true],.quietPlan footer button:last-child,.personal .swatches button svg,.personal .fonts button[aria-pressed=true],.personal footer button:last-child){
+  background:var(--pal-fill);border-color:var(--pal-fill);color:white
+}
+:root[data-tinted-icons] .symbol:not(.appPair,.folderIcon,.files,.settings,.calc),:root[data-tinted-icons] .appMark:has(>img){filter:url(#paletteGlyph)}
+:root[data-tinted-icons] .symbol.native{background:white}
+:root[data-tinted-icons] .appMark:has(>img){background:white;border-radius:26%}
+
+:root[data-tinted-icons] .symbol:is(.files,.settings,.calc){color:var(--pal-ink);background:var(--pal-paper)}
+:root[data-tinted-icons] .symbol:is(.files,.settings) svg{color:inherit;filter:none}
+:root[data-tinted-icons] .symbol.files svg{fill:currentColor}
+:root[data-tinted-icons] .symbol.calc .keys i{background:var(--pal-ink);color:var(--pal-paper)}
+:root[data-palette] .prefThemes button[aria-pressed=true] span{border-color:var(--pal-text)}
+:root[data-palette] .prefThemes svg{background:var(--pal-fill)}
+:root[data-palette] .prefApp aside button[aria-current=page]{background:var(--pal-soft);color:var(--pal-text)}

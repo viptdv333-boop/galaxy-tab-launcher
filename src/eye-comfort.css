@@ -1,0 +1,12 @@
+.eyePrefs .prefRow small{line-height:1.4;font-weight:400;color:var(--sub)}
+.eyePrefs .prefRow[aria-checked=true] i{flex:none}
+.eyePrefs .prefRow[role=radio] i{flex:none}
+.eyePrefs .prefRow[data-clock] small,.eyePrefs [data-eye=schedule] small{color:var(--highlight)}
+.eyePrefs [data-eye=schedule]{border-top:1px solid var(--line)}
+.eyePrefs .eyeRange{padding:15px}
+.eyeRange input[type=range]{display:block;appearance:none;touch-action:none;border:none;background:transparent;margin:3px 0 0}
+.eyeRange input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#82b8f7,#f7f4ec,#ffc077);height:9px;border-radius:8px}
+.eyeRange input::-webkit-slider-thumb{appearance:none;width:23px;height:23px;border:3px solid var(--highlight);background:var(--soft);border-radius:50%;margin-top:-7px;box-shadow:0 1px 6px #0003}
+.eyeRange input:disabled{opacity:.62}
+.eyeRange small span{color:inherit;font-size:inherit}
+.slider .key.comfortKey[aria-pressed=true]{background:#ffd9a6;color:#512a06}

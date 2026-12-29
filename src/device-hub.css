@@ -1,0 +1,27 @@
+.prefApp article:has(.deviceHub){scroll-padding-top:72px}
+.deviceHub header strong{flex:1;font:inherit;overflow-wrap:anywhere}
+.deviceHub header button{flex:none}
+.deviceHub h3,.deviceHub section p{margin:15px 14px 9px;color:var(--sub);font-weight:500;font-size:13px}
+.deviceHub section p{margin-bottom:15px}
+.deviceHub .deviceLine,.deviceHub .deviceRetry{width:100%;min-height:62px;justify-content:flex-start;padding:12px 15px;gap:13px;text-align:left}
+.deviceLine i{width:35px;height:35px;background:var(--active);color:var(--highlight);border-radius:50%;display:grid;place-items:center;flex:none}
+.deviceLine i svg{width:19px;height:19px}
+.deviceLine>svg{color:var(--sub);width:18px;flex:none}
+.deviceLine[aria-expanded=true]>svg{transform:rotate(180deg)}
+.deviceLine>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.deviceLine strong{display:block;font-weight:500}
+.deviceLine small b{color:var(--highlight);display:inline-flex;align-items:center;gap:4px;font-weight:500;margin-right:6px}
+.deviceRow+.deviceRow{border-top:1px solid var(--line)}
+.deviceDetail{padding:0 14px 10px 62px;overflow-wrap:anywhere;line-height:1.35}
+.deviceDetail span{display:block;margin-bottom:9px;font-size:12px;color:var(--sub)}
+.prefApp .deviceDetail small{font-size:14px;color:var(--highlight)}
+.prefApp .deviceAction{display:flex;min-height:46px;text-align:left;color:var(--highlight);width:100%;justify-content:space-between;gap:10px}
+.deviceAction svg{flex:none}
+.printerConfirm{max-width:min(90vw,370px);padding:21px 18px 12px;border:none;border-radius:26px;background:var(--soft);color:inherit;box-shadow:0 18px 70px #0004;overflow-wrap:anywhere;margin:auto}
+.printerConfirm::backdrop{background:#0007}
+.printerConfirm strong{font-size:17px;font-weight:600}
+.printerConfirm p{margin:13px 0 18px;color:var(--sub);line-height:1.48}
+.printerConfirm>div{display:flex}
+.printerConfirm button{min-height:46px;flex:1;border-radius:22px;font-weight:600}
+.printerConfirm button:last-child{background:var(--active);color:var(--highlight)}
+@media(max-width:410px){.deviceDetail{padding-left:18px}.deviceHub .deviceLine{gap:9px;padding:12px}.deviceHub header strong{font-size:16px}}

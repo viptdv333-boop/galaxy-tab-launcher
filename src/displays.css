@@ -1,0 +1,42 @@
+.screenBody{border:0;margin:0;padding:0;min-inline-size:0}
+.screenBody>p{font-size:13px;color:var(--sub);margin:-3px 12px 13px;line-height:1.45}
+.prefApp .screenMap{padding:20px 0 4px}
+.screenMap>div{position:relative;margin:0 auto 10px}
+.prefApp .screenMap>div button{position:absolute;border:3px solid var(--soft);background:var(--hi);font-weight:600;font-size:17px;border-radius:12px;padding:0;overflow:hidden}
+.prefApp .screenMap>div button[aria-pressed=true]{background:#2965d5;color:white}
+.prefApp .screenTitle{width:100%;padding:9px 16px;min-height:52px;text-align:left;justify-content:space-between;gap:10px}
+.screenTitle span{overflow-wrap:anywhere}
+.screenTitle small,.screenBody small{display:block;margin-top:3px;font-size:12px;color:var(--sub)}
+.screenTitle svg,.prefApp .screenOption[aria-checked=true]{color:var(--highlight)}
+.prefApp .screenTitle[aria-pressed=true]{font-weight:600}
+.prefApp .screenTitle small{font-weight:400}
+.screenActions,.screenConfirm>div{display:flex;gap:8px}
+.screenActions{position:sticky;bottom:0;background:var(--opaque);padding:8px 0}
+.screenActions button,.screenConfirm button{flex:1;min-height:46px;border-radius:26px;font-weight:600;background:var(--soft)}
+.prefApp .screenActions button:last-child,.prefApp .screenConfirm button:last-child{background:#2862ce;color:white}
+.screenConfirm{margin:auto;width:min(355px,94vw);border:0;padding:22px;border-radius:26px;background:var(--soft);color:inherit}
+.screenConfirm::backdrop{background:#0008}
+.screenConfirm p{color:var(--sub);margin:11px 0 20px;line-height:1.4}
+.screenConfirm strong{font-size:17px}
+.screenConfirm button:first-child{background:var(--hi)}
+.prefApp article:has(.screenBody),.prefApp article:has(.screenOption){scroll-padding-top:62px;scroll-padding-bottom:66px}
+
+.prefApp .projection{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px}
+.prefApp .projectionOption{flex-direction:column;gap:10px;min-height:89px;font-size:14px;border-radius:17px;min-width:0}
+.prefApp .projectionOption[aria-checked=true]{color:var(--highlight);background:color-mix(in srgb,var(--highlight) 13%,transparent);font-weight:600}
+.projectionOption span{display:flex;align-items:center;gap:3px}
+.projectionOption i{display:grid;place-items:center;width:38px;height:25px;border:1.8px solid currentColor;border-radius:5px;font-size:12px;font-weight:600;font-style:normal}
+.projectionOption i:first-child{width:29px;height:21px}
+.prefApp .projectionInfo{padding:16px;line-height:1.4}
+.projectionInfo p{font-size:13px;color:var(--sub);margin:6px 0 0}
+@media(max-width:365px){.prefApp .projectionOption{font-size:12px}}
+
+.prefApp .screenMap .displayPlan{width:254px;max-width:100%}
+.prefApp .screenMap[data-movable] .displayPlan button{touch-action:none;cursor:grab;user-select:none;transition:left .15s ease-out,top .15s ease-out,width .15s ease-out,height .15s ease-out}
+.prefApp .screenMap .displayPlan button[data-dragging]{background:var(--highlight);color:var(--opaque);box-shadow:0 3px 14px #0003;cursor:grabbing}
+.prefApp .screenMap .planHint{font-size:13px;line-height:1.35;text-align:center;margin:10px 12px;color:var(--sub);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.prefApp .screenMap[data-movable] .displayPlan button{transition:none}}
+
+.prefApp:has(.screenBody .screenActions)>output{bottom:96px;width:max-content;max-width:calc(100% - 32px)}
+.prefApp .screenMap[data-movable] .displayPlan button{overflow:visible}
+.prefApp .screenMap[data-movable] .displayPlan button:before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);min-width:46px;min-height:46px;width:100%;height:100%}

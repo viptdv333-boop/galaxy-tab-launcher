@@ -1,0 +1,75 @@
+.screen .overlay.appearance:has(.photoEditor){z-index:7;touch-action:manipulation;padding:0}
+.photoEditor{
+  position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  color:#fafaff;background:linear-gradient(#1c1c20,#101012);
+  --chip:#ffffff15;--chosen:#91bdff;--muted:#c7c7ce
+}
+:root[data-theme=light] .photoEditor{
+  background:linear-gradient(#f9f9fc,#e8e8ed);color:#17171a;--chip:#15152610;--chosen:#195fce;--muted:#494953
+}
+.photoEditor>header,.photoEditor>footer{width:min(100%,740px);justify-self:center;padding:6px 12px}
+.photoEditor>header{display:flex;align-items:center;gap:6px}
+.photoEditor>header strong{font-size:clamp(16px,2.5vh,21px);flex:1;font-weight:600}
+.photoEditor button{border-radius:24px;min-height:44px;min-width:44px}
+.photoEditor button svg{height:22px;width:22px}
+.photoEditor .applyPhoto{color:var(--chosen);padding:0 15px;font-size:16px;font-weight:650;background:var(--chip)}
+.photoEditor .cropSpace{position:relative;display:grid;place-items:center;container-type:size;margin:4px 16px 6px}
+.photoEditor .cropPad{
+  width:min(100cqw,calc(100cqh * var(--aspect)));aspect-ratio:var(--aspect);
+  position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#18181b;border-radius:19px;
+  box-shadow:0 4px 18px #0002,0 0 0 1px #8883;container-type:size
+}
+.photoEditor .cropPad:active{cursor:grabbing}
+.photoEditor .cropPad .wallpaperPhoto{
+  background-size:max(calc(100cqw * var(--wallZoom)),calc(100cqh * var(--wallRatio) * var(--wallZoom))) auto
+}
+.photoEditor .cropPad span{
+  pointer-events:none;position:absolute;bottom:7%;left:50%;transform:translateX(-50%);text-align:center;
+  max-width:95%;width:max-content;color:white;font-size:14px;background:#0009;padding:8px 16px;border-radius:24px
+}
+.photoEditor>footer{position:relative;display:grid;justify-items:center;padding:0 6px 8px}
+.photoEditor [role=alert]{position:absolute;bottom:100%;background:#9e3131;color:white;padding:8px 16px;border-radius:22px}
+.wallZoom{display:flex;align-items:center;width:min(96%,400px);gap:2px}
+.wallZoom input{flex:1;min-width:35px;height:42px;margin:0;accent-color:var(--chosen);cursor:pointer;touch-action:none}
+.wallZoom span{font-variant-numeric:tabular-nums;font-size:13px;width:48px;text-align:center}
+.wallZoom button:last-child{background:var(--chip);margin-left:4px}
+.wallEffects{touch-action:pan-y;display:flex;align-items:center;justify-content:safe center;overflow-x:auto;scrollbar-width:none;width:100%;gap:clamp(0px,1.4vw,18px);padding-top:5px}
+.wallEffects button{flex:0 0 clamp(62px,17vw,79px);flex-direction:column;gap:5px;color:var(--muted);font-size:12px}
+.wallEffects button[aria-pressed=true]{color:var(--chosen);font-weight:600}
+.wallEffects span{border-radius:15px;position:relative;width:clamp(53px,8vh,74px);height:clamp(38px,6vh,59px);display:grid;place-items:center}
+.wallEffects i{position:absolute;inset:0;border-radius:inherit;background:var(--photo) center/cover no-repeat}
+.wallEffects span svg{position:relative;color:white;background:#0009;border-radius:50%;padding:3px}
+.wallEffects [aria-pressed=true] span{outline:2px solid var(--chosen);outline-offset:2px}
+.photoEditor[data-peek=true]{background:none}
+.photoEditor[data-peek=true]>:not(.closePeek){display:none}
+.photoEditor .closePeek{position:absolute;inset:0;background:none;transform:none;align-items:start;padding-top:40px;border-radius:0}
+.closePeek span{background:#18181cda;color:white;padding:11px 22px 11px 14px;border-radius:24px;display:flex;gap:6px;align-items:center}
+@media(max-height:470px) and (orientation:landscape){
+ .photoEditor{grid-template-columns:1fr min(46vw,360px)}
+ .photoEditor>header{grid-column:span 2}
+ .photoEditor>footer{align-self:center}
+ .wallEffects{flex-wrap:wrap}
+}
+
+.cropLayers::after{content:"";position:absolute;inset:0;background:var(--darkWallTint,#0a0b1c26)}
+:root[data-theme=light] .cropLayers::after{background:#fff3}
+.photoEditor>footer{min-width:0;grid-template-columns:minmax(0,1fr)}
+.wallTools{display:flex;background:var(--chip);border-radius:24px;padding:3px;margin:4px 0}
+.wallTools button{min-width:104px;min-height:40px;font-weight:550}
+.wallTools [aria-pressed=true]{background:#f0f0f6;color:#23242a;box-shadow:0 1px 4px #0001}
+:root[data-theme=light] .wallTools [aria-pressed=true]{background:#fff;color:#195fce}
+.wallFrameTools{width:100%}
+.wallShapes,.wallColors,.wallAlpha{display:flex;align-items:center;justify-content:safe center;gap:4px;width:100%;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
+.wallShapes button,.wallColors button{flex:none;min-width:44px;min-height:45px;color:var(--muted)}
+.wallShapes button svg{height:30px;width:30px}
+.wallShapes button[aria-pressed=true]{color:var(--chosen);background:var(--chip)}
+.wallColors button i{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #8883}
+.wallColors button[aria-pressed=true] i{outline:2px solid var(--chosen);outline-offset:2px}
+.wallColors button svg{color:white;width:19px;height:19px;border-radius:50%;background:#0007;padding:2px}
+.wallAlpha{gap:10px;width:min(95%,400px);margin:auto;font-size:13px}
+.wallAlpha input{margin:0;flex:1;min-width:50px;height:42px;accent-color:var(--chosen);touch-action:none}
+.wallAlpha span{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-height:470px) and (orientation:landscape){
+ .photoEditor>footer{max-height:100%;overflow-y:auto}
+ .wallShapes,.wallColors{justify-content:flex-start}
+}

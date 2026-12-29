@@ -1,0 +1,77 @@
+.bar.navLeft .navigation{right:auto;left:2vw}
+.bar.navLeft .shortcuts{left:auto;right:32%;transform:translateX(50%)}
+@media(max-width:940px){.bar.navLeft .shortcuts{right:2vw;transform:none}}
+.screen .bar .navigation .key[data-nav],.edgeMode .bar .navigation .key[data-nav]{aspect-ratio:auto}
+.bar .navigation .key[data-nav] svg{height:clamp(21.6px,1.86vw,32.4px)}
+.bar .navigation .key[data-nav=back] svg{height:clamp(26.4px,2.52vw,38.4px)}
+.screen .homePrefs:not(.navPrefs)>button:not(.multiPref){min-height:clamp(48px,7.2vh,62px);padding:8px 16px}
+.navPrefs>*{flex:none}
+.navPrefs h3{font-size:14px;font-weight:500;opacity:.76;margin:17px 12px 8px;text-align:left}
+.navPrefs p{font-size:14px;text-align:left;margin:8px 12px 0;opacity:.77;line-height:1.35}
+.navPrefs [role=radiogroup],.navPrefs [role=radio],.navPrefs .navOrder,.navExample,.navExample div{display:flex;align-items:center}
+.navPrefs [role=radiogroup]{border-radius:20px;overflow:hidden;background:#83839120}
+.navPrefs [role=radio]{width:50%;height:62px;padding:0 15px;gap:12px;font-size:16px;touch-action:pan-y}
+.navPrefs [role=radio]+[role=radio]{border-left:1px solid #90909b30}
+.navPrefs [role=radio][aria-checked=true]{background:#447fff20;color:var(--highlight)}
+.navPrefs .radioDot{border:2px solid #93949d;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;flex:none}
+.navPrefs [aria-checked=true] .radioDot{color:#fff;background:#3374ea;border-color:#3374ea}
+.navPrefs .navOrder{flex:1;justify-content:space-evenly}
+.screen .navPrefs>button[role=switch]{margin-top:16px;border-radius:20px}
+.navExample{justify-content:space-between;padding:0 5%;height:65px;border-radius:18px;background:linear-gradient(105deg,#425678,#376769);color:white}
+.navExample[data-left=true]{flex-direction:row-reverse}
+.navExample div{gap:clamp(8px,1.6vw,22px)}
+.navExample div:first-child{gap:10px}
+.navExample b{height:24px;width:24px;border-radius:7px;background:linear-gradient(#6fa7ff,#3464db)}
+.navExample b:nth-child(2){background:linear-gradient(#85e99d,#1db370)}
+.navExample b:nth-child(3){background:linear-gradient(#ffd676,#f59838)}
+.navExample b:nth-child(4){background:linear-gradient(#ff969e,#db4065)}
+@media(max-width:430px){.navPrefs [role=radio]{padding:0 7px;gap:4px}.navExample b:last-child{display:none}}
+
+.bar.navLeft .captureHint{left:auto;right:1vw}
+
+:root.edgeMode.hideDockApps .bar .shortcuts .mini{display:none}
+:root.edgeMode.hideDockApps:not(.onDesktop) .bar .shortcuts{width:auto}
+:root.edgeMode .bar{touch-action:none}
+
+.edgeMode .navigation [data-nav] svg{translate:var(--offset,0px) 0;transition:translate .16s ease-out}
+.edgeMode .navigation[data-sliding] [data-nav] svg{transition:none}
+@media(prefers-reduced-motion:reduce){.edgeMode .navigation [data-nav] svg{translate:none;transition:none}}
+
+:is(.navPrefs,.cornerArea) .backSense{background:#83839120;border-radius:20px;margin-top:12px;padding:14px 16px}
+:is(.navPrefs,.cornerArea) .backSense h3{margin:0;font-size:16px;opacity:1}
+:is(.navPrefs,.cornerArea) .sensitivityScale{position:relative;height:48px}
+:is(.navPrefs,.cornerArea) .sensitivityScale span{position:absolute;inset:22px 12px;display:flex;justify-content:space-between;align-items:center;border-radius:4px;background:linear-gradient(to right,#4585f3 var(--level),#85859866 var(--level))}
+:is(.navPrefs,.cornerArea) .sensitivityScale b{width:8px;height:8px;border-radius:50%;background:#93949d}
+:is(.navPrefs,.cornerArea) .sensitivityScale [data-filled=true]{background:#4585f3}
+:is(.navPrefs,.cornerArea) .sensitivityScale input[type=range]{position:absolute;inset:0;appearance:none;width:100%;height:48px;margin:0;padding:0;touch-action:pan-y;background:transparent}
+:is(.navPrefs,.cornerArea) .sensitivityScale input::-webkit-slider-thumb{appearance:none;background:#4585f3;width:24px;height:24px;border-radius:50%;box-shadow:0 1px 4px #0003}
+:is(.navPrefs,.cornerArea) .sensitivityScale input:active::-webkit-slider-thumb{box-shadow:0 0 0 9px #4585f32e}
+:is(.navPrefs,.cornerArea) .backSense footer{display:flex;justify-content:space-between;opacity:.8;font-size:14px}
+
+.navExample .demoHandle,.navigation [data-gesture-handle] i{display:block;width:94px;height:5px;border-radius:10px;background:currentColor}
+.navExample .demoHandle{width:72px}
+.bar .navigation [data-gesture-handle]{
+  display:grid;place-items:center;height:100%;width:clamp(136px,18vw,280px);color:inherit;touch-action:none;
+  background:none;border:0;padding:0;transform:none;flex:none
+}
+.navigation [data-gesture-handle] i{pointer-events:none;width:62%;opacity:.91;box-shadow:0 1px 3px #0005;translate:var(--offset,0px) 0;transition:translate .16s ease-out,scale .16s ease-out}
+.navigation[data-sliding] [data-gesture-handle] i{transition:none}
+.navigation [data-gesture-handle]:active i{scale:1.08 1.16}
+.navBackEdge{position:fixed;top:60px;bottom:max(60px,var(--height));z-index:9999;touch-action:none}
+.navBackEdge[data-side=left]{left:0}
+.navBackEdge[data-side=right]{right:0}
+.navBackEdge span:not([hidden]){display:grid;place-items:center;position:fixed;width:38px;height:38px;background:#282a33dc;color:white;border-radius:50%;pointer-events:none}
+.navBackEdge[data-side=right] svg{transform:rotate(180deg)}
+.navBackEdge span[data-ready=true]{background:#2c6ee1dc}
+@media(prefers-reduced-motion:reduce){.navigation [data-gesture-handle] i{transition:none;translate:none;scale:none}}
+
+.navigation [data-gesture-handle][data-stage] i{transition:width .14s ease-out,box-shadow .12s ease-out;scale:1;width:54px}
+.navigation [data-gesture-handle][data-stage=recent] i{width:22px;height:2px;box-shadow:0 -7px currentColor,0 7px currentColor}
+@media(prefers-reduced-motion:reduce){.navigation [data-gesture-handle][data-stage] i{transition:none}}
+
+.bar .repeatHint{position:absolute;left:32%;transform:translateX(-50%);display:flex;max-width:48vw;height:96%;min-width:min(200px,45vw);align-items:center;justify-content:center;gap:10px;border-radius:32px;padding:0 16px;background:#242631;color:#fff;z-index:6;font-size:15px;touch-action:manipulation}
+.bar.navLeft .repeatHint{left:68%}
+.bar .repeatHint svg,.bar .repeatHint b{flex:none}
+.bar .repeatHint span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .repeatHint b{color:#b5d5ff}
+@media(max-width:760px){.bar .repeatHint{left:24%;max-width:39vw;min-width:0}.bar.navLeft .repeatHint{left:76%}}

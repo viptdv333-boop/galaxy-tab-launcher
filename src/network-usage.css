@@ -1,0 +1,50 @@
+.netPage{--rx:var(--highlight);--tx:#46c5ae;line-height:1.35;overflow-wrap:anywhere}
+[data-theme=light] .netPage{--tx:#148777}
+.netPage header strong{font:inherit;flex:1}
+.netPage svg,.netPage header button{flex:none}
+.netPage h3,.netPage p{font-weight:500;font-size:13px;color:var(--sub);margin:14px 13px 9px}
+.netPage .netMessage{padding:18px 15px}
+.netPage .netCurrent{display:flex;align-items:center}
+.netPage .netCurrent>button:last-child{width:52px;height:48px;border-left:1px solid var(--line);color:var(--highlight);flex:none}
+.netPage .netSelect{width:100%;min-width:0;min-height:64px;padding:12px 15px;gap:12px;text-align:left}
+.netPage .netSelect span{flex:1;min-width:0;font-weight:500}
+.netPage .netSelect[aria-checked=true],.netPage .netSelect>svg:first-child,.netPage .netMessage button{color:var(--highlight)}
+.netPage .netSelect+.netSelect,.netPage .netProperty+.netProperty,.netPage .netLinks button+button,.netApps>div+div{border-top:1px solid var(--line)}
+.netPage .netProperty{padding:12px 15px}
+.prefApp .netPage .netProperty small{color:var(--highlight);white-space:pre-line;user-select:text;font-size:14px}
+.netPeriods{background:var(--soft);padding:4px;border-radius:28px;display:flex;margin-bottom:12px}
+.netPeriods button{font-size:13px;flex:1;min-height:42px;border-radius:24px}
+.netPeriods button[aria-pressed=true]{background:var(--active);color:var(--highlight);font-weight:600}
+.netChart{padding:6px 16px 15px;font-size:13px}
+.netChart>div:first-child,.netTicks{display:flex;align-items:center;justify-content:space-between;color:var(--sub);min-height:44px}
+.netChart>div:first-child button{color:var(--highlight);min-height:44px;font-weight:600;padding:0 5px;border-radius:20px}
+.netChart>b{font-size:27px;display:block;letter-spacing:-.04em;font-weight:600}
+.netBars{display:flex;align-items:stretch;height:95px;margin-top:12px;touch-action:pan-y;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%;border-bottom:1px solid var(--line)}
+.netBars>div{display:flex;align-items:end;flex:1;justify-content:center}
+.netBars>div[data-dim=true]{opacity:.38}
+.netBars>div[data-chosen=true]{background:var(--active);border-radius:5px}
+.netBars span{width:68%;max-width:26px;background:var(--rx);border-radius:5px 5px 1px 1px;overflow:hidden}
+.netBars i{display:block;background:var(--tx)}
+.netTicks{font-size:11px;min-height:30px;margin-bottom:9px}
+.netPair{display:flex;gap:14px}
+.netPair>span{flex:1;min-width:0;font-size:15px;font-weight:500}
+.prefApp .netPair small{display:flex;align-items:center;gap:5px;margin:0 0 3px;font-size:12px}
+.netPair svg{width:15px;height:15px;stroke-width:3;color:var(--rx)}
+.netPair>span+span svg{color:var(--tx)}
+.netApps>div>button{width:100%;min-height:61px;padding:11px 12px;display:flex;gap:10px;text-align:left}
+.netApps>div>button>i{display:grid;place-items:center;width:34px;height:34px;flex:none;color:var(--highlight);background:var(--active);border-radius:11px;font-weight:600;font-style:normal;overflow:hidden}
+.netApps img{width:100%;height:100%;object-fit:contain}
+.netApps button>span{min-width:0;flex:1}
+.netApps button>span span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.netApps button>span b{display:block;background:var(--highlight);height:4px;border-radius:6px;margin-top:6px}
+.netApps button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.netApps .netPair{padding:0 14px 14px}
+.netApps p{margin-top:0}
+.netApps .netMore{width:100%;min-height:50px;gap:6px;color:var(--highlight)}
+.prefApp article:has(.netPage){scroll-padding-top:66px}
+.netApps img[data-white-glyph]{background:#303643}
+.netPage .netChart p{font-size:12px;margin:12px 0 0}
+.netPage .netApps>div>button>small{margin:0}
+.netPage .netCurrent button.netSelect{flex:1}
+.netPage header strong{overflow-wrap:anywhere}
+.netPage .netLinks .prefRow svg{margin-left:8px}

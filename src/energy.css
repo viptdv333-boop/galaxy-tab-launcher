@@ -1,0 +1,25 @@
+.prefApp article:has(.energyPage){scroll-padding-top:62px}
+.energyPage{--charging:#64da98}
+[data-theme=light] .energyPage{--charging:#087c4d}
+.energyPage header button:last-child:not(:first-child){margin-left:auto}
+.energyPage h3{font-size:13px;font-weight:600;margin:21px 15px 9px;color:var(--sub)}
+.energyStatus{padding:18px;display:flex;align-items:center;gap:14px}
+.energyStatus svg{color:var(--charging);flex:none}
+.energyStatus strong{font-size:23px;font-weight:600;line-height:1.1}
+.energyPage .prefRow.savingLabel{justify-content:flex-start;gap:10px}
+.energyPage .prefRow svg{flex:none}
+.energyPage .prefRow[aria-checked=true]{color:var(--highlight);font-weight:600}
+.energyHistory{padding:14px}
+.energyPeriod{background:var(--opaque);border-radius:24px;padding:3px;display:flex;gap:3px}
+.energyPeriod button{flex:1;border-radius:24px;min-height:40px;font-size:13px;font-weight:500}
+.energyPeriod [aria-pressed=true]{background:var(--hi);color:var(--highlight)}
+.energyPoint{display:flex;align-items:center;justify-content:center;height:42px;gap:7px;font-size:12px}
+.energyPoint i{background:var(--highlight);border-radius:50%;width:8px;height:8px}
+.energyPoint i+i{background:var(--charging);margin-left:10px}
+.energyPlot,.energyTicks{display:flex;font-size:11px;color:var(--sub)}
+.energyPlot svg{flex:1;width:0;height:108px;touch-action:pan-y;color:var(--highlight);overflow:visible}
+.energyPlot div{display:flex;flex-direction:column;justify-content:space-between;min-width:38px;text-align:right}
+.energyTicks{justify-content:space-between;padding:3px 38px 12px 0}
+.energyHistory dl{margin:0;border-top:1px solid var(--line);padding-top:7px;font-size:13px}
+.energyHistory dl div{display:flex;justify-content:space-between;gap:6px;padding-top:6px}
+.energyHistory dd{margin:0;color:var(--highlight);text-align:right}

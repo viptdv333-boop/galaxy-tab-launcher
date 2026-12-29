@@ -1,0 +1,25 @@
+.status .fileChip{display:flex;align-items:center;flex:none;gap:4px;
+  font-variant-numeric:tabular-nums;border-radius:16px;padding:2px 8px;margin-top:-2px;
+  font-weight:600;line-height:1.25;background:#ffb720;color:#371d00;text-shadow:none}
+.status .leftPull:has(.fileChip){white-space:nowrap;overflow:hidden}
+.status .leftPull:has(.fileChip) .statusApps{flex-shrink:1;justify-content:start}
+@media(max-width:740px){.status .leftPull:has(.fileChip) .statusDay{display:none}}
+@media(max-width:480px){.status .leftPull:has(.fileChip) .statusApps{display:none}
+  .status .leftPull:has(.recordChip) .fileChip span{display:none}}
+.inbox .fileActivity{display:flex;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:22px;
+  padding:8px 11px 8px 14px;gap:10px;margin-bottom:9px;touch-action:pan-y}
+.inbox .fileActivity button{display:flex;align-items:center;touch-action:pan-y}
+.inbox .fileActivity button:active{background:var(--picked)}
+.inbox .fileOpen{flex:1;min-width:0;min-height:56px;gap:11px;border-radius:15px;text-align:left}
+.fileEmblem{flex:none;width:35px;height:35px;border-radius:11px;color:white;display:grid;
+  place-items:center;background:linear-gradient(#ffc544,#f39109)}
+.fileDetail{flex:1;min-width:0;display:grid;gap:3px}
+.fileDetail strong{font-size:15px;line-height:1.22;font-weight:600;overflow-wrap:anywhere}
+.fileDetail>span{font-size:13px;opacity:.85}
+.fileDetail progress{width:100%;height:9px;accent-color:var(--accent,#528dff)}
+.inbox .fileStop{width:46px;height:46px;justify-content:center;border-radius:50%;background:var(--wash)}
+.inbox .fileActivity small{width:100%;padding:3px}
+.fileActivity+.noticeEmpty{min-height:108px}
+.myFiles footer .fileStep{min-width:0;text-align:left;padding:0 10px}
+.fileStep>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.myFiles footer .fileStep progress{max-width:none}

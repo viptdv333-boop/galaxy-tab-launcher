@@ -1,0 +1,43 @@
+.catalog .drawerFoot{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;width:100%;flex:none}
+.catalog .drawerFoot label{height:44px;min-width:min(248px,62vw);padding-right:10px}
+.drawerMore{border-radius:50%;width:46px;height:46px;margin-right:-52px}
+.drawerBackdrop{position:absolute;inset:-7vh -6.7vw -8vh;z-index:12;display:flex;justify-content:center;align-items:flex-end;padding:0 0 calc(10.6vh + 55px)}
+.screen .drawerActions{max-height:56vh;overflow-y:auto;touch-action:pan-y;width:min(90vw,260px);position:relative;left:min(10vw,100px);border-radius:24px;padding:8px;background:#2c2d34fa;box-shadow:0 6px 24px #0004}
+[data-theme=light] .screen .drawerActions{background:#fcfcfffa;color:#22232b}
+.drawerActions button,.drawerBatch button{min-height:48px;padding:0 14px;gap:13px;font-size:15px;border-radius:15px}
+.drawerActions button{width:100%;justify-content:flex-start;text-align:left}
+.drawerActions svg,.drawerBatch svg{width:21px;height:21px;flex:none}
+.drawerActions [aria-checked=true]{color:#8dbbff}
+[data-theme=light] .drawerActions [aria-checked=true]{color:#2060ce}
+.drawerActions [aria-checked=true] svg:last-child{margin-left:auto}
+.drawerActions .drawerTitle{border-bottom:1px solid #8883;font-weight:600}
+.drawerBatch{display:flex;align-items:center;gap:10px;min-height:50px}
+.drawerBatch b{font-size:15px;font-weight:500}
+.drawerBatch button{gap:6px}
+.screen .catalog .tile{position:relative;background:none}
+.drawerBatch button span{white-space:nowrap}
+.drawerFoot input[type=search]::-webkit-search-cancel-button{display:none}
+.drawerMark{position:absolute;left:8%;top:8%;width:23px;height:23px;color:white;display:grid;place-items:center;border:1.5px solid #adadba;border-radius:50%;background:#17172140;pointer-events:none}
+.screen .catalog .tile[aria-pressed=true] .iconAnchor{transform:scale(.89)}
+.screen .catalog .tile[aria-pressed=true] .drawerMark{border-color:#3680f1;background:#3680f1}
+.tile[data-insert]:after{content:"";position:absolute;background:#8dbbff;width:4px;height:70%;border-radius:4px;top:15%;left:1px;pointer-events:none}
+.tile[data-insert=after]:after{left:auto;right:1px}
+[data-theme=light] .tile[data-insert]:after{background:#2465dd}
+@media(max-width:760px){.drawerBatch{width:100%;gap:2px;justify-content:space-evenly}.drawerBatch b{font-size:12px}.drawerBatch button{flex-direction:column;gap:1px;padding:0 4px;font-size:11px;min-width:44px}.drawerMark{width:19px;height:19px;top:3%;left:2%}.drawerMore{margin:0}.drawerBackdrop .drawerActions{left:0}}
+
+.screen .catalog button.tile:hover{background:transparent}
+.symbol.calc .keys i{color:#fff}
+.symbol.calc .keys i:nth-child(2){color:#fff}
+
+.alphaPages{position:relative;width:100%;flex:1;min-height:0;margin-bottom:clamp(6px,1.65vh,16px);touch-action:none}
+.alphaWindow{position:absolute;inset:0}
+.screen .alphaPages .alphaGrid{height:100%;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:none;grid-template-rows:none;grid-auto-rows:max(74px,calc(100% / var(--rows)));align-content:start}
+.alphaRail{position:absolute;inset:0 max(-3.25vw,-44px) 0 auto;width:44px;touch-action:none;cursor:ns-resize;border-radius:22px}
+.alphaRail>div{position:absolute;right:min(1.1vw,15px);height:clamp(49px,10%,82px);width:5px;border-radius:9px;background:currentColor;opacity:.48;pointer-events:none;transition:width .14s,opacity .14s}
+.alphaRail[data-sliding]>div{background:#4891ff;width:9px;opacity:1}
+.alphaRail b{position:absolute;right:32px;top:50%;transform:translateY(-50%) scale(.75);width:54px;height:54px;font-size:24px;font-weight:600;display:grid;place-items:center;background:#2469da;color:white;border-radius:50%;box-shadow:0 4px 14px #0002;opacity:0;transition:opacity .12s,transform .15s}
+.alphaRail[data-sliding] b{opacity:1;transform:translateY(-50%) scale(1)}
+@media(max-width:800px){.alphaPages{width:calc(100% - 28px);margin-right:16px}.alphaRail{right:-39px;width:40px}}
+
+.toHomeHint{pointer-events:none;position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;top:5px;left:50%;transform:translateX(-50%);background:#21222be8;color:#fff;height:clamp(34px,5.4vh,48px);padding:0 20px;border-radius:28px;font-size:14px;z-index:10;box-shadow:0 4px 16px #0002}
+[data-theme=light] .toHomeHint{background:#fcfcffed;color:#151626}

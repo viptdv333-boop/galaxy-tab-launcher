@@ -1,0 +1,93 @@
+.mediaStrip,.mediaIdle,.trackInfo,.transport,.mediaPlayer nav,.outputs button{display:flex;align-items:center}
+.mediaStrip,.mediaIdle,.mediaPlayer,.outputs{border-radius:25px;background:var(--soft)}
+.mediaStrip{gap:2px;padding:3px 6px;margin-top:.86vh}
+.mediaStrip button{height:44px;min-width:44px;border-radius:24px;touch-action:manipulation}
+.mediaStrip .compactTitle{justify-content:flex-start;flex:1;min-width:0;gap:8px;padding:0 4px}
+.mediaStrip .compactTitle span:last-child,.trackInfo strong,.trackInfo small{display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album{width:32px;height:32px;display:grid;flex:none;place-items:center;overflow:hidden;border-radius:50%;background:var(--active);color:var(--highlight)}
+.quick.glass .album svg{width:19px;height:19px}
+.album:has(img){border-radius:24%}
+.album img{width:100%;height:100%;object-fit:cover}
+.mediaStrip .openOutputs{padding:0 13px;min-width:fit-content;color:var(--highlight);background:var(--active);font-size:13px;font-weight:550}
+.quick.glass .mediaStrip .mediaPlay svg{width:19px;height:19px}
+.mediaIdle{padding:14px 18px;gap:12px;color:var(--sub)}
+.mediaPlayer{padding:17px 18px 10px;background:linear-gradient(115deg,var(--active),var(--soft))}
+.trackInfo{gap:15px;touch-action:pan-y}
+.trackInfo .album{width:62px;height:62px;border-radius:17px}
+.quick.glass .trackInfo .album svg{width:31px;height:31px}
+.trackInfo div{min-width:0;flex:1}
+.trackInfo strong{font-size:17px;font-weight:600}
+.trackInfo small{margin-top:3px;font-size:13px;color:var(--sub)}
+.transport,.mediaPlayer nav{justify-content:center;gap:16px}
+.transport{margin:8px 0 3px}
+.transport button{width:50px;height:50px;border-radius:50%;touch-action:pan-y}
+.transport .mediaPlay{background:#f5f6fc;color:#23232c}
+[data-theme=light] .transport .mediaPlay{background:#2468dc;color:#fff}
+.quick.glass .transport svg{width:22px;height:22px}
+.mediaPlayer nav{gap:0}
+.mediaPlayer nav button{width:41px;height:36px;border-radius:18px}
+.mediaPlayer nav i{display:block;width:7px;height:7px;border-radius:6px;background:currentColor;opacity:.42}
+.mediaPlayer nav button[aria-current=true] i{width:15px;opacity:1}
+.playhead{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.playhead span:last-child{text-align:right}
+.playhead input{appearance:none;grid-column:1/-1;height:40px;width:100%;margin:4px 0 -5px;touch-action:pan-y}
+.playhead input::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(to right,var(--highlight) var(--progress),#9699ad65 var(--progress))}
+.playhead input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;background:var(--highlight)}
+.playhead input:disabled::-webkit-slider-thumb{visibility:hidden}
+.outputs{overflow:hidden}
+.outputs>div+div{border-top:1px solid #8882}
+.outputs .selected{background:var(--active);color:var(--highlight)}
+.outputs button[role=radio]{width:100%;gap:13px;padding:12px 16px;min-height:62px;text-align:left;touch-action:pan-y}
+.outputs button[role=radio] span{flex:1;overflow-wrap:anywhere}
+.quick.glass .mediaPage :is(.outputs,.systemRadio) svg{width:22px;height:22px;flex:none}
+.outputs button i{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--sub);margin-right:2px}
+.quick.glass .outputs .slider{margin:0;padding:0 17px 12px 6px;background:none;color:inherit}
+.outputs .slider button{width:44px;height:44px;border-radius:50%}
+.outputs .slider input{touch-action:none}
+.mediaPage .systemRadio{min-height:50px;margin-top:9px;padding:8px 16px}
+@media(max-width:370px){.mediaStrip .openOutputs{font-size:12px;padding:0 11px}.mediaStrip .compactTitle{font-size:12px}.mediaStrip .album{width:27px;height:27px}}
+
+/* Swiping the artwork or track title chooses the session. Transport keys
+   affect only the selected session, including in the combined shade. */
+.mediaStrip.hasPlayer{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;
+  padding:7px 9px;touch-action:pan-y;flex:none;min-width:0;
+}
+.mediaStrip .trackBrief{justify-content:flex-start;min-width:0;gap:8px;padding:0 3px;touch-action:pan-y;text-align:left}
+.trackBrief .album{width:37px;height:37px;border-radius:11px}
+.trackCopy{min-width:0;flex:1;display:grid;gap:3px;line-height:1.15}
+.trackCopy>*{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+.trackCopy strong{font-weight:600;font-size:14px}
+.trackCopy small,.playerCounter{font-size:12px;opacity:.8}
+.playerCounter{flex:none;font-variant-numeric:tabular-nums}
+.stripControls{display:flex;justify-content:center;gap:1px;min-width:132px}
+.stripControls button{padding:0;width:44px;height:44px}
+.mediaStrip .mediaPlay{background:var(--active);color:var(--highlight)}
+.quick.glass .stripControls svg,.inbox .stripControls svg,.inbox .trackBrief svg{width:19px;height:19px}
+.mediaStrip .playhead{min-width:0;position:relative;margin-inline:4px;align-items:center}
+.mediaStrip .playhead input{height:44px;background:transparent;margin:0}
+.mediaStrip .playhead span{position:absolute;bottom:0;font-size:11px;pointer-events:none}
+.mediaStrip .playhead span:last-child{right:0}
+.mediaStrip.hasPlayer .openOutputs{justify-self:end}
+.quick .mediaStrip:not(:has(.playhead)) .stripControls{grid-column:1/-1}
+.mediaStrip small[role=status]{grid-column:1/-1;padding:5px 8px}
+.inbox .mediaStrip{--active:var(--picked);--highlight:var(--detail);background:var(--card);margin-top:8px;padding:6px;gap:2px}
+.inbox .mediaStrip button{display:flex;align-items:center}
+.inbox .mediaStrip .stripControls button{justify-content:center}
+.inbox .mediaStrip button:disabled{opacity:.36}
+.mediaStrip button:not(:disabled):active{background:var(--picked,#9993)}
+.transport:has(.playMode){gap:clamp(1px,1.1vw,10px);justify-content:space-between}
+.transport:has(.playMode) button{width:clamp(44px,13vw,50px);height:clamp(44px,13vw,50px);padding:0}
+.transport button.playMode[aria-pressed=true]{color:var(--highlight);background:var(--active)}
+.mediaPlayer nav button{width:min(44px,16.66%);height:44px}
+@media(prefers-reduced-motion:no-preference){
+  .trackCopy{animation:playerChange .17s ease-out}
+  @keyframes playerChange{from{opacity:.15;transform:translateY(3px)}}
+}
+@media(max-width:355px){
+  .mediaStrip.hasPlayer{padding-inline:5px}
+  .trackBrief .album{width:32px;height:32px}
+  .mediaStrip .trackBrief{gap:5px}
+  .mediaStrip.hasPlayer .openOutputs{padding-inline:8px}
+  .mediaPlayer{padding-inline:12px}
+}
