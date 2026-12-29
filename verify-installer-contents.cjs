@@ -11,7 +11,7 @@ async function main(){
   if(!seven||!fs.existsSync(seven))throw Error('Pass the path to 7za.exe');
   for(const [arch,dir] of [['x64','win-unpacked'],['arm64','win-arm64-unpacked']]){
     const source=path.resolve('release',dir);
-    const installer=path.resolve('release','Galaxy Tab Launcher Setup 1.0.0-'+arch+'.exe');
+    const installer=path.resolve('release','Galaxy Tab Launcher Setup '+require('./package.json').version+'-'+arch+'.exe');
     const assets=await fsp.readdir(path.join(source,'resources/app/dist/assets'));
     const files=['Galaxy Tab Launcher.exe','GalaxyShell.exe','resources/app/electron/main.cjs',
       'resources/app/electron/navigation-shape.cjs','resources/app/dist/index.html',
