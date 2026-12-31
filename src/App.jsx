@@ -939,8 +939,12 @@ function Launcher(){
   const [only,setOnly]=useState(()=>localStorage.getItem(modeKey)==='1');
   const storage=name=>screenKey(only,name);
   const uninstalled=useRef(new Set());
-  const [pages,setPages]=useState(()=>initialPages(only)),[page,setPage]=useState(()=>Number(localStorage.getItem(storage('home')))||0),[drawer,setDrawer]=useState(0);
-  const [homeIndex,setHome]=useState(()=>Number(localStorage.getItem(storage('home')))||0);
+  const [pages,setPages]=useState(()=>initialPages(only));
+  const [page,setPage]=useState(()=>{
+    const n=Number(localStorage.getItem(storage('home')));
+    return Number.isInteger(n)&&n>=0&&n<pages.length?n:0;
+  }),[drawer,setDrawer]=useState(0);
+  const [homeIndex,setHome]=useState(page);
   const slots=useRef([]),[combineDock,combineWith]=useState(null);
   const [remotePad,setRemotePad]=useState(false);
   const [dock,setDock]=useState([]),[dockPreview,setDockPreview]=useState(null),[badges,setBadges]=useState([]);
@@ -1187,8 +1191,11 @@ function Launcher(){
       document.title='DeX • Панель';document.documentElement.classList.add('edgeMode');
       matchDisplay();window.addEventListener('resize',matchDisplay);
     }
-    let live=true;
-    if(!isBar)api?.getApps().then(items=>{if(live)setApps(items);});
+    let live=true,catalogReceived=false;
+    // The subscription can deliver a newer scan before the initial IPC returns.
+    if(!isBar)api?.getApps().then(items=>{
+      if(live&&!catalogReceived&&Array.isArray(items))setApps(items);
+    }).catch(()=>{if(live&&!catalogReceived)notify('Не удалось загрузить список приложений');});
     const unsubscribe=api?.listen(data=>{
       if(typeof data?.navigation?.gestures==='boolean')setNavigation(data.navigation);
       if(isBar&&data&&Object.hasOwn(data,'reminder'))remind(data.reminder);
@@ -1215,7 +1222,8 @@ function Launcher(){
       if(isBar&&data&&Object.hasOwn(data,'dockCombine'))combineWith(data.dockCombine);
       if(isBar&&data&&Object.hasOwn(data,'dockPreview'))setDockPreview(data.dockPreview);
       if(data?.badges)setBadges(data.badges);
-      if(data?.catalog){
+      if(Array.isArray(data?.catalog)){
+        catalogReceived=true;
         if(!isBar)for(const key of data.removedApps||[])uninstalled.current.add(key);
         setApps(data.catalog);
       }
@@ -1270,7 +1278,7 @@ function Launcher(){
       const filled=fillHome(next,sorted);
       if(JSON.stringify(filled)!==JSON.stringify(pages))save(filled);
       localStorage.setItem(storage('known'),JSON.stringify([...new Set([...known,...apps.map(a=>a.id)])]));
-      setDrawer(0);return;
+      return;
     }
     const vpn=a=>/v2rayn|\bvpn\b/i.test(a.name);
     const firstVPN=!localStorage.getItem(storage('vpnShortcut'));
@@ -1282,10 +1290,12 @@ function Launcher(){
       if(!target){target=empty();next.push(target);}
       target[target.indexOf(null)]=app.id;
     }
-    save(next);
-    localStorage.setItem(storage('known'),JSON.stringify([...new Set([...known,...apps.map(a=>a.id)])]));
+    // Preserve the undo snapshot on an icon-only scan and let the drawer
+    // clamp its index only if the current page no longer exists.
+    if(JSON.stringify(next)!==JSON.stringify(pages))save(next);
+    const updated=JSON.stringify([...new Set([...known,...apps.map(a=>a.id)])]);
+    if(localStorage.getItem(storage('known'))!==updated)localStorage.setItem(storage('known'),updated);
     if(added.length)notify('Новые приложения · '+added.length);
-    setDrawer(0);
   },[apps,only,only?hiddenApps:null]);
   useEffect(()=>{
     if(isBar)return;
@@ -1295,7 +1305,20 @@ function Launcher(){
       const arrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key);
       const typing=e.target.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]');
       const plain=!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey;
-      const grid=(!panel||panel==='apps'||folder)&&!menu&&!tools.menu&&!moving&&!start.current?.drag&&!selection.length;
+      const browsing=(!panel||panel==='apps')&&!menu&&!tools.menu&&!moving&&!start.current?.drag;
+      const grid=browsing&&!selection.length;
+      const pageKey=e.key==='PageUp'||e.key==='PageDown';
+      const movingSelection=selection.length>0&&(e.key==='ArrowLeft'||e.key==='ArrowRight');
+      if(plain&&browsing&&!typing&&!folder&&!vertical&&(pageKey||movingSelection)&&
+          !e.target.closest?.('[role=scrollbar],[role=slider],[role=spinbutton],dialog')){
+        e.preventDefault();
+        if((panel==='apps'?count:pages.length)>1){
+          const index=shortcutGrid(false,panel==='apps').indexOf(document.activeElement);
+          if(index>=0&&!selection.length)nextFocus.current={panel,index};
+          flip(e.key==='PageUp'||e.key==='ArrowLeft'?-1:1);
+        }
+        return;
+      }
       if(grid&&!typing&&offerUndo&&e.ctrlKey&&!e.altKey&&!e.metaKey&&e.code==='KeyZ'){
         e.preventDefault();undoRemoval();return;
       }

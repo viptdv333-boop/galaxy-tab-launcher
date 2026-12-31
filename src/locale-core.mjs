@@ -1,6 +1,7 @@
 // Common controls, kept separately for consistent terminology.
 const codes=['en','fr','de','zh','it','mn','es','tr'];
 const labels={
+  'Не удалось открыть клавиатуру Windows':['Could not open the Windows keyboard','Impossible d’ouvrir le clavier Windows','Die Windows-Tastatur konnte nicht geöffnet werden','无法打开 Windows 键盘','Impossibile aprire la tastiera di Windows','Windows гарыг нээж чадсангүй','No se pudo abrir el teclado de Windows','Windows klavyesi açılamadı'],
   'Настройки':['Settings','Paramètres','Einstellungen','设置','Impostazioni','Тохиргоо','Configuración','Ayarlar'],
   'Батарея':['Battery','Batterie','Akku','电池','Batteria','Зай','Batería','Pil'],
   'Обои и стиль':['Wallpaper and style','Fond d’écran et style','Hintergrund und Stil','壁纸和样式','Sfondo e stile','Дэлгэцийн зураг ба загвар','Fondo de pantalla y estilo','Duvar kâğıdı ve stil'],

@@ -123,7 +123,7 @@ export default function MyFiles(){
   const [deep,setDeep]=useState(false),[found,setFound]=useState(null);
   const searchQueue=useRef(Promise.resolve());
   const active=useRef(false),pending=useRef(false),start=useRef(false),scroll=useRef(),rail=useRef(),input=useRef();
-  const favoriteOrigin=useRef(null),entryDepth=useRef(0),ignore=useRef(false),timer=useRef();
+  const favoriteOrigin=useRef(null),locatedSelection=useRef(null),entryDepth=useRef(0),ignore=useRef(false),timer=useRef();
   const {items:listed,crumbs,carry,collection,library,bin}=view,folder=crumbs.at(-1),favorites=collection&&!library&&!bin;
   const items=deep&&search!==null?found?.items||[]:listed;
   useEffect(()=>{
@@ -192,7 +192,10 @@ export default function MyFiles(){
     const child=selectName&&result.items.find(row=>row.name===selectName);
     const prev=crumbs.findIndex(c=>c.id===at);
     reveal.current=child?.name||(prev>=0?crumbs[prev+1]?.name:null);
-    expand(480);edit(false);show(result);pick(child?[child.id]:[]);filter(null);
+    // Back returns to the source collection while the automatic highlight is untouched.
+    const marked=child?[child.id]:[];
+    locatedSelection.current=locate&&child?marked:null;
+    expand(480);edit(false);show(result);pick(marked);filter(null);
     if(selectName&&!child)toast(errors.missing);
     if(scroll.current)scroll.current.scrollTop=0;
   }
@@ -277,7 +280,7 @@ export default function MyFiles(){
   const back=()=>{
     if(reset()||dismissKeys()||busy)return;
     if(dialog)dismissDialog();
-    else if(selecting){edit(false);pick([])}
+    else if(selecting&&!(favoriteOrigin.current&&locatedSelection.current===selected&&crumbs.length===entryDepth.current)){edit(false);pick([])}
     else if(search!==null)filter(null);
     else if(folder&&favoriteOrigin.current&&crumbs.length===entryDepth.current)run('list',favoriteOrigin.current);
     else if(folder)run(crumbs.length>Math.max(1,entryDepth.current)?'list':'root',crumbs.at(-2)?.id);

@@ -357,6 +357,10 @@ export function KeyboardSettings({back,tell}){
     refresh();window.addEventListener('focus',refresh);
     return ()=>{live=false;off?.();window.removeEventListener('focus',refresh)};
   },[]);
+  async function openWindowsKeyboard(){
+    try{if(await api.systemKeyboard())return}catch{}
+    tell('Не удалось открыть клавиатуру Windows');
+  }
   async function change(name,value){
     const saved=await api.keyLayout(name,value).catch(()=>null);
     if(saved)set(saved);else tell('Не удалось сохранить настройки клавиатуры');
@@ -379,7 +383,7 @@ export function KeyboardSettings({back,tell}){
     {prefs&&<>
       {group('mode','Режим',layouts)}
       {group('lang','Язык ввода',languages.filter(([id])=>id!=='zh'))}
-      <section className="keyGroup"><strong>Клавиатура Windows</strong><div><button onClick={()=>window.androidShell.systemKeyboard()}>{'简体中文 / Windows IME'}</button></div></section>
+      <section className="keyGroup"><strong>Клавиатура Windows</strong><div><button onClick={openWindowsKeyboard}>{'简体中文 / Windows IME'}</button></div></section>
       {group('size','Размер клавиш',[[0,'Мелкие'],[1,'Средние'],[2,'Крупные']])}
       <section>
         {toggle('auto','Показывать при касании в приложениях')}
