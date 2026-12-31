@@ -4,14 +4,21 @@ export function useControls(settings,notify){
   const [values,set]=useState({}),[busy,setBusy]=useState({});
   const timers=useRef({}),pending=useRef({}),revision=useRef(0);
   useEffect(()=>{
-    let live=true;
+    let live=true,reading=false;
     const refresh=async()=>{
+      if(document.hidden||reading)return;
+      reading=true;
       const seq=revision.current, data=await api?.controls('read').catch(()=>null);
-      if(live&&seq===revision.current&&!Object.keys(pending.current).length)set(data||{});
+      reading=false;
+      if(live&&seq===revision.current&&!Object.keys(pending.current).length){
+        const next=data||{};
+        set(prev=>Object.keys(prev).length===Object.keys(next).length&&
+          Object.keys(next).every(key=>prev[key]===next[key])?prev:next);
+      }
     };
     refresh();const t=setInterval(refresh,12000);
-    window.addEventListener('focus',refresh);window.addEventListener('radio-state-refresh',refresh);
-    return ()=>{live=false;clearInterval(t);window.removeEventListener('focus',refresh);window.removeEventListener('radio-state-refresh',refresh);};
+    window.addEventListener('focus',refresh);window.addEventListener('radio-state-refresh',refresh);document.addEventListener('visibilitychange',refresh);
+    return ()=>{live=false;clearInterval(t);window.removeEventListener('focus',refresh);window.removeEventListener('radio-state-refresh',refresh);document.removeEventListener('visibilitychange',refresh);};
   },[]);
   const change=(key,value,delay=0)=>{
     const id=++revision.current;

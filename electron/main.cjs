@@ -1182,10 +1182,15 @@ ipcMain.handle('android-shell:uninstall',async(event,id)=>{
   const app=findApp(id);
   return app?.canRemove===true&&confirmUninstall(desktop,app);
 });
+let nextTunProbe=0,tunProbePending=false;
 ipcMain.handle('android-shell:get-os-state',event=>{
-  // Reconcile external tunnel changes on the existing visible clock tick.
-  if(desktop&&!desktop.isDestroyed()&&event.sender===desktop.webContents&&event.senderFrame===desktop.webContents.mainFrame)
-    vpn(desktop,'tun-status').catch(()=>{});
+  // Battery updates stay frequent. Tunnel discovery starts a native process,
+  // so reconcile it at most twice per minute while the desktop is active.
+  if(desktop&&!desktop.isDestroyed()&&event.sender===desktop.webContents&&
+    event.senderFrame===desktop.webContents.mainFrame&&!tunProbePending&&Date.now()>=nextTunProbe){
+    nextTunProbe=Date.now()+30000;tunProbePending=true;
+    vpn(desktop,'tun-status').catch(()=>{}).finally(()=>{tunProbePending=false;});
+  }
   return guardRequests.read('state',getOsState);
 });
 function control(exe,key,value=0) {

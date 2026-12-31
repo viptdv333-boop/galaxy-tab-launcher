@@ -23,7 +23,8 @@ export function useDeviceTime(enabled){
       reading=true;
       const request=window.androidShell?.getOsState();
       if(!request){reading=false;return;}
-      request.then(s=>{if(live&&s)set(previous=>({...previous,...s}))})
+      request.then(s=>{if(live&&s)set(previous=>
+        Object.keys(s).every(key=>previous[key]===s[key])?previous:{...previous,...s})})
         .catch(()=>{}).finally(()=>{reading=false});
     };
     const tick=()=>{
