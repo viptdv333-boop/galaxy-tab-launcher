@@ -34,6 +34,7 @@ internal sealed class ExplorerHandoff : IDisposable {
     [DllImport("rstrtmgr.dll",CharSet=CharSet.Unicode)]static extern int RmStartSession(out uint session,uint flags,StringBuilder key);
     [DllImport("rstrtmgr.dll")]static extern int RmRegisterResources(uint session,uint files,IntPtr names,uint apps,[In] Identity[] ids,uint services,IntPtr serviceNames);
     [DllImport("rstrtmgr.dll")]static extern int RmGetList(uint session,out uint needed,ref uint count,[In,Out] Entry[] apps,out uint reason);
+    [DllImport("rstrtmgr.dll")]static extern int RmCancelCurrentTask(uint session);
     [DllImport("rstrtmgr.dll")]static extern int RmShutdown(uint session,uint flags,IntPtr progress);
     [DllImport("rstrtmgr.dll")]static extern int RmRestart(uint session,uint flags,IntPtr progress);
     [DllImport("rstrtmgr.dll")]static extern int RmEndSession(uint session);
@@ -146,13 +147,27 @@ internal sealed class ExplorerHandoff : IDisposable {
         Require(RmRegisterResources(session,0,IntPtr.Zero,1,new[]{id},0,IntPtr.Zero)==0,"register desktop");
         CheckList();
     }
+    // Cancellation is cooperative. Keep the session alive until both calls finish,
+    // so a late timer cannot cancel the recovery restart or a subsequent switch.
+    internal static int RequestShutdown(Func<int> shutdown,Action cancel,int delay){
+        using(var drained=new ManualResetEvent(false)){
+            var timer=new Timer(delegate(object state){
+                try{cancel();}catch(Exception e){GalaxyShell.Log("Cancel failed "+e.GetType().Name);}
+            },null,delay,Timeout.Infinite);
+            try{return shutdown();}
+            finally{if(timer.Dispose(drained))drained.WaitOne();}
+        }
+    }
     internal void TakeOver(Process tablet,Func<bool> stillIdle=null){
         CheckList();
         CheckIO();
         Require(!tablet.HasExited,"launcher exited");
         if(stillIdle!=null&&!stillIdle())throw new InvalidOperationException("Settings reopened");
         attempted=true;
-        int rc=RmShutdown(session,0x10,IntPtr.Zero); // RmShutdownOnlyRegistered
+        int rc=RequestShutdown(
+            ()=>RmShutdown(session,0x10,IntPtr.Zero), // RmShutdownOnlyRegistered
+            ()=>GalaxyShell.Log("Explorer exit cancellation requested rc="+RmCancelCurrentTask(session)),
+            8000);
         GalaxyShell.Log("Explorer requested exit rc="+rc);
         Require(rc==0 && shell.WaitForExit(4000),"shell refused");
         Thread.Sleep(600);

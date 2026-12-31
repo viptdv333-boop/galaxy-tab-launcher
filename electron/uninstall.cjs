@@ -42,7 +42,8 @@ module.exports=function uninstall({find,refresh,capture,show,inventory=windows.i
         message:'Удалить «'+plan.name+'»?',detail:details,buttons:['Отмена','Удалить'],defaultId:0,cancelId:0});
       if(choice.response!==1||!alive())return false;
       const verified=await resolveNow();
-      if(!alive()||identity(find(app.id))!==original||JSON.stringify(plan)!==JSON.stringify(verified)||stamp(plan)!==before)
+      const current=await find(app.id);
+      if(!alive()||identity(current)!==original||JSON.stringify(plan)!==JSON.stringify(verified)||stamp(plan)!==before)
         return await problem('Сведения о программе изменились. Откройте меню заново.');
       const record=capture?.(verified,app);
       pending.add(key);

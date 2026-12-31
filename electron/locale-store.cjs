@@ -6,9 +6,9 @@ function resolve(tags){return tags.map(x=>String(x).toLowerCase().split(/[-_]/)[
 module.exports=function attach({app,ipcMain,BrowserWindow}){
   const file=path.join(process.env.GALAXY_SMOKE_PROFILE?app.getPath('userData'):path.join(process.env.LOCALAPPDATA||app.getPath('userData'),'GalaxyShell'),'ui-language.txt');
   const mode=()=>{try{const s=fs.readFileSync(file,'utf8').trim();if(valid(s)||s==='system')return s}catch{}return 'system'};
-  const read=()=>{const selected=mode();return selected==='system'?resolve(app.getPreferredSystemLanguages()):selected};
-  let current=read(),selection=mode();
-  const notify=()=>{const next=read(),selected=mode();if(next!==current||selected!==selection){current=next;selection=selected;for(const w of BrowserWindow.getAllWindows())if(!w.isDestroyed())w.webContents.send('ui-locale',next)}};
+  const read=selected=>{return selected==='system'?resolve(app.getPreferredSystemLanguages()):selected};
+  let selection=mode(),current=read(selection);
+  const notify=()=>{const selected=mode(),next=read(selected);if(next!==current||selected!==selection){current=next;selection=selected;for(const w of BrowserWindow.getAllWindows())if(!w.isDestroyed())w.webContents.send('ui-locale',next)}};
   const trusted=e=>e.senderFrame===e.sender.mainFrame;
   ipcMain.handle('ui-locale-read',e=>trusted(e)?current:'en');
   ipcMain.handle('ui-locale-set',(e,code)=>{
@@ -31,6 +31,6 @@ module.exports=function attach({app,ipcMain,BrowserWindow}){
       {windowsHide:false,timeout:0},err=>{if(err)resolve(false)}).once('spawn',()=>resolve(true)));
   });
   fs.watchFile(file,{interval:700,persistent:false},notify);
-  const timer=setInterval(notify,30000);timer.unref();app.on('browser-window-focus',notify);
-  app.once('before-quit',()=>{clearInterval(timer);fs.unwatchFile(file,notify);app.removeListener('browser-window-focus',notify)});
+  const timer=setInterval(notify,30000);timer.unref();
+  app.once('before-quit',()=>{clearInterval(timer);fs.unwatchFile(file,notify)});
 };

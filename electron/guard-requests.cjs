@@ -3,16 +3,23 @@
 let current,seq=0;
 const waiting=new Map(),pending=new Map();
 function attach(child,onFocus,onEdge){
+  if(current&&current!==child){
+    for(const finish of [...waiting.values()])finish(null);
+    pending.clear();
+  }
   current=child;
   const end=()=>{
     if(child!==current)return;
-    current=null;
+    current=null;pending.clear();
     for(const finish of [...waiting.values()])finish(null);
   };
   child.stdin.on('error',end);
   child.on('exit',end);
   child.on('error',end);
-  require('node:readline').createInterface({input:child.stdout}).on('line',line=>{
+  const lines=require('node:readline').createInterface({input:child.stdout});
+  lines.on('error',end);
+  lines.on('close',end);
+  lines.on('line',line=>{
     if(child!==current)return;
     if(/^\d+-\d+$/.test(line))return onFocus(line);
     if(line.startsWith('corner '))return onEdge?.(line.split(' ').slice(1));
@@ -27,13 +34,13 @@ function attach(child,onFocus,onEdge){
 function read(kind,fallback){
   if(pending.has(kind))return pending.get(kind);
   const request=new Promise(resolve=>{
-    if(!current?.stdin.writable)return resolve(null);
+    if(!current?.stdin.writable||current.stdin.writableNeedDrain||waiting.size>=64)return resolve(null);
     const id=++seq;
     const finish=data=>{clearTimeout(timer);waiting.delete(id);resolve(data)};
     const timer=setTimeout(()=>finish(null),1800);
     waiting.set(id,finish);
-    current.stdin.write(id+' '+kind+'\n');
-  }).then(value=>value??fallback()).finally(()=>pending.delete(kind));
+    try{current.stdin.write(id+' '+kind+'\n');}catch{finish(null);}
+  }).then(value=>value??fallback()).finally(()=>{if(pending.get(kind)===request)pending.delete(kind)});
   pending.set(kind,request);
   return request;
 }

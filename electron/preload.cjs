@@ -1,5 +1,23 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const invoke = name => (...args) => ipcRenderer.invoke('android-shell:' + name, ...args);
+// React can unmount after an uncaught error while the renderer is still responsive.
+// Observe only the root's direct children, never the changing tiles below them.
+window.addEventListener('DOMContentLoaded',()=>{
+  if(!['#desktop','#bar','#preview'].includes(location.hash))return;
+  const root=document.getElementById('root');
+  const selector=location.hash==='#bar'?'.bar':'.screen';
+  let timer,mounted=false;
+  const missing=()=>!root?.querySelector(selector);
+  const check=()=>{
+    clearTimeout(timer);
+    if(!missing()){mounted=true;return;}
+    timer=setTimeout(()=>{if(missing())ipcRenderer.send('android-shell:empty-surface')},mounted?900:8000);
+  };
+  const observer=new MutationObserver(check);
+  if(root)observer.observe(root,{childList:true});
+  check();
+  window.addEventListener('pagehide',()=>{observer.disconnect();clearTimeout(timer)},{once:true});
+},{once:true});
 let fileActivity=null;
 const fileListeners=new Set();
 ipcRenderer.on('file-activity',(_,state)=>{

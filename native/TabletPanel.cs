@@ -339,15 +339,21 @@ partial class TabletPanel {
     SetWindowPos(h,IntPtr.Zero,x,y,screen.r+win.r-frame.r-x,screen.b+win.b-frame.b-y,0x4014);
     return false;
   }
+  [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+  static extern bool SendNotifyMessage(IntPtr hwnd,uint msg,IntPtr wParam,IntPtr lParam);
   static void Restore(){
-    lock(modeGate)foreach(var h in new List<IntPtr>(popups.Keys))EndPopup(h);
+    // Restore Explorer before waiting on unrelated application windows.
+    Panels("Shell_TrayWnd",true);Panels("Shell_SecondaryTrayWnd",true);
+    bool adjusted=false;
     foreach(var entry in areas){
       var now=new Monitor{size=Marshal.SizeOf(typeof(Monitor))};
       var work=entry.Value.work;
       if(GetMonitorInfo(entry.Key,ref now)&&now.bounds.Equals(entry.Value.bounds)&&!now.work.Equals(work))
-        SystemParametersInfo(47,0,ref work,2);
+        adjusted|=SystemParametersInfo(47,0,ref work,0);
     }
-    Panels("Shell_TrayWnd",true);Panels("Shell_SecondaryTrayWnd",true);
+    // WM_SETTINGCHANGE without waiting for every window to respond.
+    if(adjusted)SendNotifyMessage(new IntPtr(0xffff),0x001a,new IntPtr(47),IntPtr.Zero);
+    lock(modeGate)foreach(var h in new List<IntPtr>(popups.Keys))EndPopup(h);
     lock(modeGate)foreach(var pair in changed){
       var h=pair.Key;var saved=pair.Value;
       if(!Owned(h,saved.pid)||IsIconic(h)||!IsWindowVisible(h))continue;
@@ -472,10 +478,16 @@ partial class TabletPanel {
             string edit=TouchEdit.Poll(fg,pid)??TouchEdit.WebResult();
             if(edit!=null)Console.WriteLine("corner keyboard "+edit);
           }
-          if(attempts<4)lock(modeGate){if(Fill(fg,pid,attempts++==0))attempts=4;}
+          if(attempts<4&&System.Threading.Monitor.TryEnter(modeGate)){
+            try{if(Fill(fg,pid,attempts++==0))attempts=4;}
+            finally{System.Threading.Monitor.Exit(modeGate);}
+          }
           if(owner.WaitForExit(attempts<4?48:120))break;
         }
-      }finally{ReleaseGpd();Restore();gate.ReleaseMutex();}
+      }finally{
+        try{Restore();}
+        finally{try{ReleaseGpd();}finally{gate.ReleaseMutex();}}
+      }
     }
     return 0;
   }

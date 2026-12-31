@@ -183,6 +183,7 @@ let focusIds = new Set();
 const icons = new Map();
 async function icon(file) {
   if (!file || !/^[A-Z]:\\/i.test(file)) return null;
+  if(!icons.has(file)&&icons.size>=512)icons.delete(icons.keys().next().value);
   if (!icons.has(file)) icons.set(file, app.getFileIcon(file,{size:'large'})
     .then(img => img.isEmpty()?null:img.toDataURL()).catch(()=>null));
   return icons.get(file);
@@ -293,13 +294,15 @@ async function deskRows(){
 // A non-activating dock tap can still cause an early desktop focus
 // notification on Windows. Preserve the origin until the gesture resolves.
 let lastExternal='',forgetOrigin;
-let currentWindow='',running=new Set(),runningTimer;
+let currentWindow='',running=new Set(),runningTimer,runningRevision=0;
 function updateRunning(active=''){
+  if(closing)return;
+  const revision=++runningRevision;
   currentWindow=active;
   clearTimeout(runningTimer);
   runningTimer=setTimeout(async()=>{
     const windows=await deskRows();
-    if(!windows||closing)return;
+    if(!windows||closing||revision!==runningRevision)return;
     const next=new Map(windows.map(w=>[w.id,windowKey(w)]));
     if(active&&currentWindow===active){
       workspaces.foreground(active,next.get(active));
@@ -312,7 +315,7 @@ function updateRunning(active=''){
         if(local.length>5&&local[0].id===active){
           const desk=workspaces.active;
           const layouts=await guardRequests.read('splits',()=>windowed?[]:null);
-          if(closing||currentWindow!==active||windows!==latestRows)return;
+          if(closing||revision!==runningRevision||currentWindow!==active||windows!==latestRows)return;
           if(Array.isArray(layouts)&&desk===workspaces.active&&local.every(w=>workspaces.desk(w.id)===desk)){
             const {park}=planDesk(local,windowKey,layouts);
             if(park.length)native('park',[active,...park]);
@@ -327,6 +330,7 @@ function updateRunning(active=''){
 }
 let activeApp='',activeDockId='';
 const minimizedPins=new Map();
+const dockDelivery=require('./dock-delivery.cjs');
 function updateDock(active=activeApp,foreground=activeDockId){
   activeApp=active;
   activeDockId=foreground;
@@ -341,7 +345,7 @@ function updateDock(active=activeApp,foreground=activeDockId){
       running:a.members?a.members.some(k=>running.has(k)):v?.multiple?!!v.selected:running.has(a.baseKey||a.appKey),
       active:a.members?a.members.includes(active):live};
   });
-  for(const win of targets())win.webContents.send('dex',{dock});
+  for(const win of targets())dockDelivery.deliver(win.webContents,dock);
 }
 ipcMain.handle('android-shell:favorites',(event,ids,copy)=>{
   if(event.sender!==desktop.webContents||event.senderFrame!==event.sender.mainFrame)return false;
@@ -714,14 +718,14 @@ function createPanel(opts,display){
   win.on('show',()=>{win.webContents.invalidate();if(shown)setImmediate(()=>{if(!win.isDestroyed()&&win.isVisible())presentBar()})});
 
   win.webContents.on('did-finish-load',()=>{
-    win.lastDock=null;
+    dockDelivery.reset(win.webContents);
     publishTaskbar(win,taskbar.read());
     if(shown)updateDock();
   });
   return win;
 }
 let activeGuard,recoverGuard,lastFailure=0,restarts=0;
-app.on('before-quit',()=>{closing=true;clearTimeout(recoverGuard);});
+app.on('before-quit',()=>{closing=true;clearTimeout(recoverGuard);clearTimeout(runningTimer);});
 async function sendPopupIcon(guard,id){
   const apps=await guardRequests.read('list',()=>native('list'));
   const row=apps.find(w=>w.id===id);
@@ -952,6 +956,26 @@ function showDesktop(action) {
   desktop.webContents.send('dex',action);
   presentBar();
 }
+function protectSurface(win){
+  win.setMenu(null);
+  const contents=win.webContents;
+  contents.setWindowOpenHandler(()=>({action:'deny'}));
+  contents.on('will-navigate',e=>e.preventDefault());
+  const hash=win===desktop?(windowed?'preview':'desktop'):'bar';
+  const selector=win===desktop?'.screen .status':'.bar .navigation button';
+  const {surfaceRecovery,reloadSurface}=require('./surface-recovery.cjs');
+  const {dispose}=surfaceRecovery(win,{
+    load:()=>reloadSurface(win,path.join(__dirname,'../dist/index.html'),hash),
+    verify:()=>contents.executeJavaScript('!!window.androidShell && !!document.querySelector('+JSON.stringify(selector)+')'),
+    log:reason=>shellLog(hash+' '+reason),
+    fail:()=>{if(!closing){shellLog('surface recovery exhausted');app.quit();}}
+  });
+  app.once('before-quit',dispose);
+  win.once('closed',()=>{
+    app.removeListener('before-quit',dispose);
+    if(!closing&&(win===desktop||win===bar)){shellLog('window closed');app.quit();}
+  });
+}
 function create() {
   discover.watch(refresh);
   const opts = {
@@ -991,9 +1015,12 @@ function create() {
       updatePadAvailability();
       if(panels.has(display.id))return;
       const win=createPanel(opts,display);
-      win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-      win.webContents.on('will-navigate',e=>e.preventDefault());
-      win.loadFile(path.join(__dirname,'../dist/index.html'),{hash:'bar'}).then(()=>presentBar());
+      protectSurface(win);
+      win.loadFile(path.join(__dirname,'../dist/index.html'),{hash:'bar'}).then(()=>{
+        if(!closing&&!win.isDestroyed())presentBar();
+      }).catch(()=>{
+        if(!closing&&!win.isDestroyed()){shellLog('new panel load failed');win.close();}
+      });
     });
     screen.on('display-removed',(_,display)=>{
       updatePadAvailability();
@@ -1013,17 +1040,7 @@ function create() {
     });
     desktop.on('blur',()=>{dockHomeActive=false;setImmediate(presentBar)});
   }
-  for(const win of [desktop,...panels.values()]) {
-    win.setMenu(null);
-    win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-    win.webContents.on('will-navigate',e=>e.preventDefault());
-    require('./surface-recovery.cjs').surfaceRecovery(win,{
-      load:()=>win.loadFile(path.join(__dirname,'../dist/index.html'),{hash:win===desktop?(windowed?'preview':'desktop'):'bar'}),
-      log:shellLog,
-      fail:()=>{if(!closing){shellLog('surface recovery exhausted');app.quit();}}
-    });
-    win.on('closed',()=>{if(win===desktop||win===bar){shellLog('window closed');app.quit();}});
-  }
+  for(const win of [desktop,...panels.values()])protectSurface(win);
   const file = path.join(__dirname,'../dist/index.html');
   Promise.all([
     desktop.loadFile(file,{hash:windowed?'preview':'desktop'}),
@@ -1110,31 +1127,38 @@ function refresh(){
     }while(refreshAgain&&!closing);
     if(!closing)reconcileRemoved();
     return catalog;
-  })().finally(()=>{refreshing=null;});
+  })().catch(err=>{shellLog('Catalog refresh failed '+(err.code||err.name));return catalog;}).finally(()=>{refreshing=null;});
   return refreshing;
 }
 async function scanCatalog(){
-    const links=discover.shortcuts();
+    const links=await discover.shortcuts();
+    if(closing)return;
     const [packages,registrations]=await Promise.all([
       discover.storeApps(),require('./uninstall-windows.cjs').inventory('',links).catch(()=>null)
     ]);
     const {resolve}=require('./uninstall-target.cjs');
     const {registrationId}=require('./app-inventory.cjs');
     registeredPrograms=registrations?new Set(registrations.map(registrationId).filter(Boolean)):null;
-    const shortcuts=links.map(app=>{
+    const shortcuts=[];
+    for(const app of links){
       const plan=registrations&&resolve(app,registrations);
-      const canRemove=registrations?!!(plan?.file&&fs.existsSync(plan.file)):!!findApp(app.id)?.canRemove;
-      return {...app,canRemove,registrationId:registrations?registrationId(plan):findApp(app.id)?.registrationId};
-    });
+      const canRemove=registrations?!!plan?.file&&await fs.promises.access(plan.file).then(()=>true,()=>false):!!findApp(app.id)?.canRemove;
+      shortcuts.push({...app,canRemove,registrationId:registrations?registrationId(plan):findApp(app.id)?.registrationId});
+    }
     const all=[...shortcuts,...packages];
     const key=JSON.stringify(all);
     if(key===signature)return catalog;
     const missing=all.filter(a=>!pack[a.id]);
     const images=await discover.extract(missing.map(a=>a.aumid?'shell:AppsFolder\\'+a.aumid:a.source||a.target));
-    await Promise.all(missing.map(async(a,i)=>{
-      const img=images[i]?'data:image/png;base64,'+images[i]:await icon(a.target);
-      if(img)pack[a.id]=extra[a.id]=img;
-    }));
+    for(let offset=0;offset<missing.length;offset+=6){
+      if(closing)return;
+      await Promise.all(missing.slice(offset,offset+6).map(async(a,index)=>{
+        const i=offset+index;
+        const img=images[i]?'data:image/png;base64,'+images[i]:await icon(a.target);
+        if(img)pack[a.id]=extra[a.id]=img;
+      }));
+    }
+    if(closing)return;
     if(missing.length)require('fs').writeFile(cachedIcons,JSON.stringify(extra),()=>{});
     signature=key;
     publish(all);
@@ -1151,17 +1175,22 @@ ipcMain.handle('android-shell:windows-walls',async(event,action,id)=>{
   if(!desktop||desktop.isDestroyed()||desktop.webContents!==event.sender)return null;
   return windowsWalls(action,id).catch(()=>null);
 });
+let openingCatalog;
 ipcMain.handle('android-shell:get-apps',()=>{
-  if(!catalog){
-    publish([...discover.shortcuts(),...discover.cached()]);
-    setTimeout(refresh,350);
-  }
-  return catalog;
+  if(catalog)return catalog;
+  if(!openingCatalog)openingCatalog=discover.shortcuts().then(links=>{
+    if(!catalog&&!closing){
+      publish([...links,...discover.cached()]);
+      setTimeout(()=>{if(!closing)refresh()},350);
+    }
+    return catalog||[];
+  }).finally(()=>{openingCatalog=null});
+  return openingCatalog;
 });
 const confirmUninstall=require('./uninstall.cjs')({
-  find:id=>{
+  find:async id=>{
     const app=findApp(id);
-    return app?.source?discover.shortcuts().find(row=>row.id===id):app;
+    return app?.source?(await discover.shortcuts()).find(row=>row.id===id):app;
   },show:(owner,options)=>require('electron').dialog.showMessageBox(owner,options),
   feedback:message=>{if(!closing)dockNotice(message)},
   capture:(plan,app)=>removedApps.capture(plan,app,catalogEntries),
@@ -1781,6 +1810,7 @@ ipcMain.handle('android-shell:close-windows',async(event,ids,scope,tokens)=>{
   return sent;
 });
 ipcMain.handle('android-shell:dock',e=>{
+  dockDelivery.reset(e.sender);
   const panel=dockSender(e);
   if(panel)publishTaskbar(panel,taskbar.read());
   updateDock();
@@ -2260,7 +2290,11 @@ async function refreshCounts(force=false){
     if(countsAgain){countsAgain=false;refreshCounts(true);}
   }
 }
-const badgeTimer=setInterval(()=>{refreshCounts();updateRunning(currentWindow);},12000);
+const badgeTimer=setInterval(()=>{
+  if(closing||reminderState.locked||reminderState.asleep)return;
+  if(!noticeEvents.ready()||repeat.enabled()||floating.enabled()||Date.now()-lastRead>=60000)refreshCounts();
+  updateRunning(currentWindow);
+},12000);
 app.once('will-quit',()=>clearInterval(badgeTimer));
 const noticeDrop=require('./notice-drop.cjs')({
   home:()=>desktop,panelFor:id=>id==null?bar:panels.get(id),known:key=>!!findApp(key),

@@ -162,6 +162,7 @@ internal static class GalaxyShell {
         string request=ack+".settings",ready=request+".ready",release=request+".done";
         var owner=initial;
         bool hosting=keepWindows;
+        int retrySeconds=10;
         DateTime retry=DateTime.MinValue;
         string heartbeat=ack.Substring(0,ack.Length-".ready".Length)+".heartbeat";
         DateTime lastStamp=DateTime.MinValue;
@@ -191,6 +192,7 @@ internal static class GalaxyShell {
                         File.WriteAllText(ready,"ok");
                         Log("Windows host for settings ready");
                     }else hosting=false;
+                    retrySeconds=10;
                     retry=DateTime.UtcNow.AddSeconds(2);
                 }
                 if(!hosting){
@@ -211,7 +213,8 @@ internal static class GalaxyShell {
                     Log("Settings closed, tablet shell restored");
                 }catch(Exception e){
                     Log("Settings host retained "+e.GetType().Name);
-                    retry=DateTime.UtcNow.AddSeconds(10);
+                    retry=DateTime.UtcNow.AddSeconds(retrySeconds);
+                    retrySeconds=Math.Min(120,retrySeconds*2);
                 }finally{if(next!=null)next.Dispose();}
             }
         }finally{

@@ -9,21 +9,21 @@ const roots=()=>[
   path.join(app.getPath('appData'),'Microsoft/Windows/Start Menu/Programs'),
   app.getPath('desktop'), path.join(process.env.PUBLIC,'Desktop')
 ];
-function shortcuts(){
+async function shortcuts(){
   const items=[],seen=new Set();
-  function walk(dir,recursive){
+  async function walk(dir,recursive){
     let entries;
-    try{entries=fs.readdirSync(dir,{withFileTypes:true});}catch{return;}
+    try{entries=await fs.promises.readdir(dir,{withFileTypes:true});}catch{return;}
     for(const ent of entries){
       const file=path.join(dir,ent.name);
       if(ent.isSymbolicLink())continue;
-      if(ent.isDirectory()&&recursive){walk(file,true);continue;}
+      if(ent.isDirectory()&&recursive){await walk(file,true);continue;}
       if(ent.isFile()&&!helper.test(ent.name)&&(/\.(exe|url)$/i.test(ent.name))){
         if(/\.url$/i.test(file)){
           // Only Steam game identifiers, never arbitrary URL handlers.
           try{
-            if(fs.statSync(file).size>16384)continue;
-            const steam=fs.readFileSync(file,'utf8').match(/^URL=steam:\/\/rungameid\/(\d+)\s*$/mi)?.[1];
+            if((await fs.promises.stat(file)).size>16384)continue;
+            const steam=(await fs.promises.readFile(file,'utf8')).match(/^URL=steam:\/\/rungameid\/(\d+)\s*$/mi)?.[1];
             if(steam&&!seen.has('steam:'+steam)){
               items.push({id:digest(file),name:path.parse(file).name,steam,source:file});seen.add('steam:'+steam);
             }
@@ -36,7 +36,7 @@ function shortcuts(){
       }
       if(!ent.isFile()||!/[.]lnk$/i.test(ent.name)||helper.test(ent.name))continue;
       try{
-        const time=fs.statSync(file).mtimeMs;
+        const time=(await fs.promises.stat(file)).mtimeMs;
         let item=cache.get(file);
         if(item?.time!==time){
           const link=shell.readShortcutLink(file);
@@ -46,13 +46,15 @@ function shortcuts(){
           item={source:file,name:path.parse(file).name,target:link.target,arguments:link.args||'',appUserModelId:link.appUserModelId||'',time,id:digest(file)};
           cache.set(file,item);
         }
-        if(!fs.existsSync(item.target))continue;
+        await fs.promises.access(item.target);
         const unique=item.target.toLowerCase()+'|'+item.arguments;
         if(!seen.has(unique)){items.push(item);seen.add(unique);}
       }catch{}
     }
   }
-  roots().forEach((dir,i)=>walk(dir,i<2));
+  for(const [i,dir] of roots().entries())await walk(dir,i<2);
+  const live=new Set(items.map(a=>a.source));
+  for(const file of cache.keys())if(!live.has(file))cache.delete(file);
   return items;
 }
 let packages=[];
