@@ -15,7 +15,13 @@ internal static class GalaxyShell {
         string installed=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GalaxyShell");
         if(String.Equals(BinaryDir.TrimEnd(Path.DirectorySeparatorChar),installed,StringComparison.OrdinalIgnoreCase)){
             string config=Path.Combine(installed,"launcher-root.txt");
-            if(File.Exists(config))return Path.GetFullPath(File.ReadAllText(config).Trim());
+            if(File.Exists(config)){
+                try{
+                    string path=File.ReadAllText(config).Trim();
+                    if(Path.IsPathRooted(path))return Path.GetFullPath(path);
+                }catch(Exception){ /* Allow the Windows fallback even if the config cannot be read. */ }
+                return installed;
+            }
             return @"Z:\Launcher";
         }
         return Path.GetFullPath(Path.Combine(BinaryDir,".."));
@@ -24,6 +30,9 @@ internal static class GalaxyShell {
     internal static readonly string Exe=Packaged?Path.Combine(Root,"Galaxy Tab Launcher.exe"):Path.Combine(Root,@"node_modules\electron\dist\electron.exe");
     static readonly string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GalaxyShell");
     static readonly string Windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+    // Only an explicit Windows preference skips the chooser. A failed login
+    // changes the countdown default, so the user can still retry Android.
+    static readonly string recovery=Path.Combine(Home,"windows-recovery");
     static readonly string marker=Path.Combine(Home,"windows-default");
     // Per-user compatibility switch. It never changes the Windows logon shell.
     static readonly string keepExplorer=Path.Combine(Home,"keep-explorer");
@@ -103,8 +112,7 @@ internal static class GalaxyShell {
         if(!quiet)MessageBox.Show(ShellText.T("Обычный рабочий стол Windows будет загружаться при следующем входе."),"Windows");
         return 0;
     }
-    static bool Choose(){
-        if(File.Exists(marker))return false;
+    static bool Choose(bool recover=false){
         using(var f=new Form())
         using(var clock=new System.Windows.Forms.Timer()){
             double scale=Math.Max(1,GetSystemMetrics(0)/1500.0);
@@ -124,11 +132,12 @@ internal static class GalaxyShell {
                     Bounds=new Rectangle(android?w/20:w*52/100,h/3,w*43/100,h/3),
                     DialogResult=android?DialogResult.OK:DialogResult.Cancel};
                 button.FlatAppearance.BorderSize=0;f.Controls.Add(button);
-                if(android)f.AcceptButton=button;else f.CancelButton=button;
+                if(android!=recover){f.AcceptButton=button;f.ActiveControl=button;}
+                if(!android)f.CancelButton=button;
             }
             int seconds=5;
-            Action update=()=>hint.Text=ShellText.T("Автозапуск Android через {0} с",seconds);
-            clock.Interval=1000;clock.Tick+=delegate{if(--seconds<=0)f.DialogResult=DialogResult.OK;else update();};
+            Action update=()=>hint.Text=recover?"Windows · "+seconds:ShellText.T("Автозапуск Android через {0} с",seconds);
+            clock.Interval=1000;clock.Tick+=delegate{if(--seconds<=0)f.DialogResult=recover?DialogResult.Cancel:DialogResult.OK;else update();};
             update();clock.Start();return f.ShowDialog()==DialogResult.OK;
         }
     }
@@ -338,8 +347,19 @@ internal static class GalaxyShell {
         try{
             bool hadExplorer=HasExplorer();
             Log("Login. Explorer already present="+hadExplorer);
-            if(!hadExplorer&&Choose()&&!RunTablet()){
-                try{File.WriteAllText(marker,"Windows");}catch{}
+            if(!hadExplorer&&!File.Exists(marker)&&Available(Root)&&Choose(File.Exists(recovery))){
+                bool clean=false;
+                try{
+                    // Use the same host policy here as for a manual switch.
+                    bool retain=KeepExplorer();
+                    if(retain)Desktop();
+                    if(!retain||HasExplorer())clean=RunTablet(keepWindows:retain);
+                }finally{
+                    try{
+                        if(clean)File.Delete(recovery);
+                        else File.WriteAllText(recovery,"Windows");
+                    }catch(Exception e){Log("Cannot update login recovery "+e.GetType().Name);}
+                }
             }
         }catch(Exception e){Log("Recovery "+e.GetType().Name);}
         try{
