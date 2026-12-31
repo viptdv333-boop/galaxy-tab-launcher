@@ -1,3 +1,4 @@
+import {createPageWheel} from './pageWheel.mjs';
 import {liftDelay} from './touchTiming.mjs';
 import React,{useRef,useState,useLayoutEffect,useImperativeHandle} from 'react';
 import {suppressRelease} from './usePanelSwipe';
@@ -7,7 +8,8 @@ import {suppressRelease} from './usePanelSwipe';
 export function FolderPages({lastPage,pager,cols,items,render}){
   const size=cols*4,count=Math.max(1,Math.ceil(items.length/size));
   const [index,setIndex]=useState(lastPage.current),page=Math.min(index,count-1);
-  const rail=useRef(),edge=useRef(0),timer=useRef(),wheel=useRef(0),touch=useRef(),dots=useRef();
+  const rail=useRef(),edge=useRef(0),timer=useRef(),wheel=useRef(null),touch=useRef(),dots=useRef();
+  if(!wheel.current)wheel.current=createPageWheel();
   const at=useRef(0),shifted=useRef(null),snapping=useRef(null);
   const stop=()=>{clearTimeout(timer.current);edge.current=0};
   const position=(offset=0,smooth=true,physical=at.current)=>{
@@ -117,8 +119,8 @@ export function FolderPages({lastPage,pager,cols,items,render}){
   };
   return <div className="folderSlides" style={{'--folderCols':cols,'--folderRows':Math.max(1,Math.min(4,Math.ceil(items.length/cols)))}}
     onWheel={e=>{
-      e.stopPropagation();const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-      if(delta&&Date.now()-wheel.current>=225){wheel.current=Date.now();go(at.current+Math.sign(delta))}
+      e.stopPropagation();const turn=wheel.current(e);
+      if(turn)go(at.current+turn);
     }} onKeyDown={e=>{
       if(['ArrowRight','ArrowLeft'].includes(e.key)){
         e.preventDefault();go(at.current+(e.key==='ArrowRight'?1:-1));

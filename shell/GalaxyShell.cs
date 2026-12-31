@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Diagnostics;
 using System.Windows.Forms;
@@ -10,7 +10,17 @@ using Microsoft.Win32;
 internal static class GalaxyShell {
     static readonly string BinaryDir=AppDomain.CurrentDomain.BaseDirectory;
     static readonly bool Packaged=File.Exists(Path.Combine(BinaryDir,"Galaxy Tab Launcher.exe"));
-    internal static readonly string Root=Packaged?BinaryDir:Path.GetFullPath(Path.Combine(BinaryDir,".."));
+    static string ResolveRoot(){
+        if(Packaged)return BinaryDir;
+        string installed=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GalaxyShell");
+        if(String.Equals(BinaryDir.TrimEnd(Path.DirectorySeparatorChar),installed,StringComparison.OrdinalIgnoreCase)){
+            string config=Path.Combine(installed,"launcher-root.txt");
+            if(File.Exists(config))return Path.GetFullPath(File.ReadAllText(config).Trim());
+            return @"Z:\Launcher";
+        }
+        return Path.GetFullPath(Path.Combine(BinaryDir,".."));
+    }
+    internal static readonly string Root=ResolveRoot();
     internal static readonly string Exe=Packaged?Path.Combine(Root,"Galaxy Tab Launcher.exe"):Path.Combine(Root,@"node_modules\electron\dist\electron.exe");
     static readonly string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GalaxyShell");
     static readonly string Windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -148,14 +158,28 @@ internal static class GalaxyShell {
     }
     // The launcher owns these per-launch flags. It requests the Windows host
     // for packaged Settings, and releases it when the Settings window closes.
-    static void WatchDesktop(Process child,string ack,ExplorerHandoff initial){
+    static void WatchDesktop(Process child,string ack,ExplorerHandoff initial,bool keepWindows=false){
         string request=ack+".settings",ready=request+".ready",release=request+".done";
         var owner=initial;
-        bool hosting=false;
+        bool hosting=keepWindows;
         DateTime retry=DateTime.MinValue;
+        string heartbeat=ack.Substring(0,ack.Length-".ready".Length)+".heartbeat";
+        DateTime lastStamp=DateTime.MinValue;
+        var health=Stopwatch.StartNew();
+        long lastCheck=0,lastChange=0;
         try{
             if(owner!=null)owner.TakeOver(child);
             while(!child.WaitForExit(300)){
+                long elapsed=health.ElapsedMilliseconds;
+                // A suspended PC can resume after a long pause. Give Electron time to wake.
+                if(elapsed-lastCheck>5000){lastChange=elapsed;lastStamp=DateTime.MinValue;}
+                lastCheck=elapsed;
+                DateTime stamp=File.GetLastWriteTimeUtc(heartbeat);
+                if(stamp!=lastStamp){lastStamp=stamp;lastChange=elapsed;}
+                if(elapsed-lastChange>90000){
+                    Log("Electron heartbeat timed out; restoring Windows");
+                    throw new InvalidOperationException("Лаунчер перестал отвечать. Рабочий стол Windows будет восстановлен.");
+                }
                 if(File.Exists(request)){
                     hosting=true;
                     File.Delete(request);
@@ -174,6 +198,7 @@ internal static class GalaxyShell {
                         throw new InvalidOperationException("Windows повторно запустила Проводник. Возврат на обычный рабочий стол.");
                     continue;
                 }
+                if(keepWindows)continue;
                 if(!HasExplorer()){hosting=false;continue;}
                 if(!File.Exists(release)||DateTime.UtcNow<retry)continue;
                 var next=new ExplorerHandoff();
@@ -191,7 +216,7 @@ internal static class GalaxyShell {
             }
         }finally{
             if(owner!=null&&owner!=initial)owner.Dispose();
-            foreach(string f in new[]{request,ready,release})try{File.Delete(f);}catch{}
+            foreach(string f in new[]{request,ready,release,heartbeat})try{File.Delete(f);}catch{}
         }
     }
     [DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr hwnd,out int pid);
@@ -232,8 +257,8 @@ internal static class GalaxyShell {
                         if(hosted!=0&&(!CurrentShell(hosted)||!File.Exists(ack+".settings"))){
                             Log("Hosted session changed");StopOwnTablet(child,ack);return false;
                         }
-                        if(hosted!=0||handoff!=null||!HasExplorer()){
-                            try{WatchDesktop(child,ack,handoff);}
+                        if(hosted!=0||handoff!=null||!HasExplorer()||Array.IndexOf(Environment.GetCommandLineArgs(),"--test-tablet")>=0){
+                            try{WatchDesktop(child,ack,handoff,Array.IndexOf(Environment.GetCommandLineArgs(),"--test-tablet")>=0);}
                             catch{StopOwnTablet(child,ack);throw;}
                         }else child.WaitForExit();
                         Log("Tablet exited "+child.ExitCode);return child.ExitCode==0;
@@ -244,7 +269,10 @@ internal static class GalaxyShell {
                     }
                 }
                 Log("Exited before ready");return false;
-            }finally{try{File.Delete(ack);File.Delete(ack+".cancel");}catch{}}
+            }finally{try{
+                File.Delete(ack);File.Delete(ack+".cancel");
+                File.Delete(ack.Substring(0,ack.Length-".ready".Length)+".heartbeat");
+            }catch{}}
         }
     }
     [STAThread]static int Main(string[] args){

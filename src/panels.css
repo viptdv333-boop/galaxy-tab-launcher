@@ -24,7 +24,7 @@ section.quick.glass{--size:clamp(45.6px,5.4vh,64.8px);width:min(96vw,clamp(398px
 .quick.glass .slider{padding:3px 9px;gap:9px}
 .quick.glass .links{gap:8px 10px}
 .quick.glass .links button{min-height:40px;border-radius:21px}
-.quick.glass .exitWindows{min-height:38px;padding:0 10px;border-radius:22px;background:#c9e5ff24;font-weight:600;white-space:nowrap}
+.quick.glass .exitWindows{width:42px;height:42px;min-height:42px;padding:0;display:inline-grid;place-items:center;flex-shrink:0;border-radius:50%;background:#c9e5ff24}
 .quick.glass .exitWindows svg{color:#8eccff}
 [data-theme=light] .quick.glass .exitWindows{background:#dce9ff;color:#173976}
 [data-theme=light] .quick.glass .exitWindows svg{color:#1964dc}

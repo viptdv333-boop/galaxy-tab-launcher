@@ -43,6 +43,18 @@ async function loginReady(){
     if(continuing)fs.writeFileSync(request,'settings',{flag:'wx'});
     fs.writeFileSync(path.join(hostDir,login+'.ready'),String(process.pid),{flag:'wx'});
     reported=true;presentBar();
+    // The independent shell host watches this heartbeat even if Electron hangs.
+    const heartbeat=path.join(hostDir,login+'.heartbeat');
+    let beatPending=false;
+    const beat=()=>{
+      if(beatPending||closing)return;
+      beatPending=true;
+      fs.writeFile(heartbeat,String(Date.now()),()=>{beatPending=false;});
+    };
+    beat();
+    const beatTimer=setInterval(beat,5000);
+    beatTimer.unref();
+    app.once('will-quit',()=>{clearInterval(beatTimer);fs.rm(heartbeat,{force:true},()=>{});});
     const cancel=path.join(hostDir,login+'.ready.cancel');
     const stop=()=>{if(fs.existsSync(cancel)){shellLog('switch cancelled');app.quit();}};
     fs.watchFile(cancel,{interval:500,persistent:false},stop);
@@ -1005,7 +1017,11 @@ function create() {
     win.setMenu(null);
     win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
     win.webContents.on('will-navigate',e=>e.preventDefault());
-    win.webContents.on('render-process-gone',(_,info)=>{shellLog('renderer '+info.reason);app.quit();});
+    require('./surface-recovery.cjs').surfaceRecovery(win,{
+      load:()=>win.loadFile(path.join(__dirname,'../dist/index.html'),{hash:win===desktop?(windowed?'preview':'desktop'):'bar'}),
+      log:shellLog,
+      fail:()=>{if(!closing){shellLog('surface recovery exhausted');app.quit();}}
+    });
     win.on('closed',()=>{if(win===desktop||win===bar){shellLog('window closed');app.quit();}});
   }
   const file = path.join(__dirname,'../dist/index.html');
@@ -2333,6 +2349,7 @@ const preferences=require('./preferences.cjs')({
     if(method==='controls')return systemControls(key,value);
     if(method==='vpn')return vpn(owner,key,value);
     if(method==='connections')return connections(owner,key,value);
+    if(method==='open-settings'&&key==='windowsNative')return openSection('ms-settings:');
     if(method==='open-settings'&&key==='recycle')return fileManager.directory(':recycle');
     if(method==='open-settings'&&key==='record')return recorder.open();
     if(method==='open-settings'&&key==='secondDisplay')return openSection('ms-settings-connectabledevices:devicediscovery');
@@ -2500,6 +2517,7 @@ ipcMain.handle('android-shell:open-settings',(event,key,source)=>{
   if(key==='pairDevice')return pairDevice();
   if(key==='notifications')return preferences.reveal(typeof source==='string'&&/^[a-f0-9]{20}$/.test(source)?{toastSource:source}:key);
   if(key==='record')return event.senderFrame===event.sender.mainFrame&&recorder.open();
+  if(key==='windowsNative')return openSection('ms-settings:');
   const destination=quickTarget(key,source);
   if(destination)return preferences.reveal(destination).catch(()=>false).then(ok=>{
     if(!ok)dockNotice('Не удалось открыть настройки');

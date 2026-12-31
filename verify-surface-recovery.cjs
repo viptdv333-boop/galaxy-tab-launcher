@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {EventEmitter}=require('node:events');
+const {surfaceRecovery}=require('./electron/surface-recovery.cjs');
+(async()=>{
+  const win=new EventEmitter();win.webContents=new EventEmitter();win.isDestroyed=()=>false;
+  let loads=0,failures=0,time=0,seq=0;const timers=new Map();
+  const set=(fn,ms)=>{const id=++seq;timers.set(id,{fn,ms});return id};
+  const clear=id=>timers.delete(id);
+  const fire=ms=>{for(const [id,t] of [...timers])if(t.ms===ms){timers.delete(id);t.fn()}};
+  surfaceRecovery(win,{load:()=>{loads++},fail:()=>failures++,log(){},now:()=>time,set,clear});
+  win.webContents.emit('unresponsive');win.webContents.emit('responsive');fire(20000);
+  await Promise.resolve();assert.equal(loads,0);
+  win.webContents.emit('render-process-gone',{}, {reason:'crashed'});await Promise.resolve();
+  assert.equal(loads,1);win.webContents.emit('did-finish-load');fire(15000);assert.equal(failures,0);
+  time=1000;win.webContents.emit('unresponsive');fire(20000);await Promise.resolve();
+  assert.equal(loads,2);win.webContents.emit('did-finish-load');
+  time=2000;win.webContents.emit('render-process-gone',{}, {reason:'crashed'});
+  assert.equal(failures,1);
+  win.emit('closed');assert.equal(timers.size,0);
+  console.log('OK surface recovery, cancellation and retry cap');
+})().catch(e=>{console.error(e);process.exitCode=1});

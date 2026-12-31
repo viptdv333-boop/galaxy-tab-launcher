@@ -189,7 +189,7 @@ export default function Preferences(){
     {caption&&<div className="prefCaption"><Settings size={16}/>Настройки<button aria-label="Закрыть" onClick={()=>api.closePreferences()}><X/></button></div>}
     <aside>
       <div className="prefScroll">
-        {!needle?<><button className="prefWindows" onClick={()=>system('system')}>
+        {!needle?<><button className="prefWindows" onClick={()=>system('windowsNative')}>
           <span className="prefFlag"><i/><i/><i/><i/></span>Параметры Windows</button>
           <button className="prefAccount" onClick={()=>open('accounts','identity')}><span>{account}<small>Учётная запись Windows</small></span><UserRound/></button>
           {pages.map(([id,text,I,color])=><button key={id} data-page={id} aria-current={active===id?'page':undefined} onClick={()=>go(id)}>
@@ -211,7 +211,7 @@ export default function Preferences(){
           {active==='links'&&<section className="prefMore"><div>Ищете что-то другое?</div>
             <button onClick={()=>go('devices')}>Подключенные устройства</button>
             <button onClick={()=>open('@multi')}>Многооконный режим</button>
-            <button onClick={()=>system('system')}>Параметры Windows</button></section>}
+            <button onClick={()=>system('windowsNative')}>Параметры Windows</button></section>}
         </>}
     </article>
     {note&&<output>{note}</output>}

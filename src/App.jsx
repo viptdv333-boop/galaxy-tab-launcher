@@ -1,3 +1,4 @@
+import {createPageWheel} from './pageWheel.mjs';
 import {formatLocale} from './locale-format.mjs';
 import {translate,useLocale} from './locale.mjs';
 import BatteryIndicator from './BatteryIndicator';
@@ -796,7 +797,7 @@ function Quick({settings,close,mediaChoice,notify,theme,toggleTheme,switchPanel,
     <header><div className="quickTime"><strong>{clock(now)}</strong><span>{day(now)}</span></div><div className="grow"/>
       <Key title="Порядок кнопок" aria-pressed={edited} onClick={()=>edit(true)}>{edited?<Check/>:<Pencil/>}</Key>
       <button className="exitWindows" aria-label="Выйти в Windows" title="Вернуться на рабочий стол Windows" onClick={()=>api?.exit()}>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg>В Windows
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg>
       </button>
       <Key title="Меню питания" kind="powerOff" aria-expanded={power} onClick={()=>setPower(!power)}><Power/></Key>
       <Key title="Открыть параметры" onClick={()=>settings('system')}><Settings/></Key>
@@ -967,7 +968,7 @@ function Launcher(){
   const [opened,showFolder]=useState(null);
   const folderPager=useRef(null);
   const saveGroups=groups=>{localStorage.setItem('tablet.drawerFolders',JSON.stringify(groups));updateGroups(groups);};
-  const [moving,setMoving]=useState(null),start=useRef(),input=useRef(),block=useRef(false),hold=useRef(),wheel=useRef(0);
+  const [moving,setMoving]=useState(null),start=useRef(),input=useRef(),block=useRef(false),hold=useRef(),wheel=useRef(null);
   const appearance=useAppearance(!isBar);
   const live=useDeviceTime(!isBar);
   const [selection,select]=useState([]),[stackTarget,setStack]=useState(null);
@@ -1701,6 +1702,7 @@ function Launcher(){
     save(next);setMoving(null);setMenu(null);
     if(merge&&next!==pages&&isGroup(next[page][to])&&!expandedFolder(next[page][to]))showFolder({id:next[page][to].id,drawer:false});
   };
+  if(!wheel.current)wheel.current=createPageWheel();
   const direction=useRef(0);
   const flip=dir=>{
     if(panel==='apps'&&count>1){direction.current=dir;setDrawer(wrap(drawer+dir,count));}
@@ -1711,16 +1713,17 @@ function Launcher(){
     if(panel==='edit'&&document.querySelector('.edit dialog[open]'))return;
     const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     if(e.target.closest('.shortcuts')){e.target.closest('.shortcuts').scrollLeft+=amount;return;}
-    if(tools.menu||folder||!amount||Date.now()-wheel.current<200||menu||panel==='quick'||panel==='expanded'||panel==='notifications'||panel==='appearance')return;
-    wheel.current=Date.now();
+    if(tools.menu||folder||!amount||menu||panel==='quick'||panel==='expanded'||panel==='notifications'||panel==='appearance')return;
+    const turn=wheel.current(e);
+    if(!turn)return;
     if(panel==='recent'){
       const line=document.querySelector('.taskTrack');
       if(!line||document.querySelector('.windowMenuCover'))return;
       const max=line.scrollWidth-line.clientWidth;
-      const dest=amount>0&&line.scrollLeft>=max-2?0:amount<0&&line.scrollLeft<=2?max:line.scrollLeft+Math.sign(amount)*innerWidth*.285;
+      const dest=turn>0&&line.scrollLeft>=max-2?0:turn<0&&line.scrollLeft<=2?max:line.scrollLeft+turn*innerWidth*.285;
       line.scrollTo({left:dest,behavior:'smooth'});return;
     }
-    flip(Math.sign(amount));
+    flip(turn);
   };
   const fingers=useRef(new Map()),pinch=useRef(0),edgeTimer=useRef(),edgeDir=useRef(0);
   const clearEdge=()=>{if(start.current?.drag)alpha.current?.stop();clearTimeout(edgeTimer.current);edgeDir.current=0;};
