@@ -5,7 +5,9 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dex-icon-check-'));
 app.setPath('userData',path.join(dir,'profile'));app.disableHardwareAcceleration();
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),calls=[];
 const apps=['files','settings','calc','mail','browser'].map((id,i)=>({id,name:['Мои файлы','Настройки','Калькулятор','Почта','Браузер'][i]}));
-const entries={'get-apps':()=>apps,'read-theme':()=>null,dock:()=>[],'get-os-state':()=>({wifi:true,batteryPercent:76,acConnected:false}),
+ipcMain.handle('ui-locale-read',()=> 'ru');
+const entries={preferences:()=>null,'notice-repeat':()=>null,'key-layout':()=>({auto:false}),
+ 'get-apps':()=>apps,'read-theme':()=>null,dock:()=>[],'get-os-state':()=>({wifi:true,batteryPercent:76,acConnected:false}),
  'open-settings':(_,key)=>calls.push(key),'launch-app':(_,key)=>calls.push(key)};
 for(const [key,fn] of Object.entries(entries))ipcMain.handle('android-shell:'+key,fn);
 app.whenReady().then(async()=>{

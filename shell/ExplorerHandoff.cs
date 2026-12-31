@@ -27,6 +27,8 @@ internal sealed class ExplorerHandoff : IDisposable {
     [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr FindWindow(string cls,string title);
     [DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
     [DllImport("user32.dll")]static extern bool IsHungAppWindow(IntPtr hwnd);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint msg,IntPtr first,IntPtr second,uint flags,uint ms,out IntPtr result);
     [DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetClassName(IntPtr hwnd,StringBuilder cls,int size);
     delegate bool Visit(IntPtr hwnd,IntPtr unused);
@@ -67,7 +69,8 @@ internal sealed class ExplorerHandoff : IDisposable {
     void Idle(){
         IntPtr taskbar=FindWindow("Shell_TrayWnd",null);
         Require(!shell.HasExited && Owner(GetShellWindow())==id.pid && Owner(taskbar)==id.pid,"shell changed");
-        if(IsHungAppWindow(taskbar))throw new InvalidOperationException("Панель задач Windows не отвечает. Повторите переход чуть позже.");
+        IntPtr response;
+        if(IsHungAppWindow(taskbar)||SendMessageTimeout(taskbar,0,IntPtr.Zero,IntPtr.Zero,0x22,500,out response)==IntPtr.Zero)throw new InvalidOperationException("Панель задач Windows не отвечает. Повторите переход чуть позже.");
         string block=null;
         bool ok=EnumWindows(delegate(IntPtr h,IntPtr unused){
             bool mine=Owner(h)==id.pid;
@@ -133,7 +136,7 @@ internal sealed class ExplorerHandoff : IDisposable {
         GalaxyShell.Log("Explorer check rc="+rc+" count="+count+" reason="+reason+" type="+e.kind+" restartable="+e.restartable);
         Require(rc==0 && reason==0 && count==1 && e.id.Same(id) && e.kind==4 && e.restartable!=0 && e.session==shell.SessionId,"unexpected restart list");
     }
-    internal void Prepare(){
+    internal void Prepare(bool registerForRestart=true){
         id.pid=Owner(GetShellWindow());
         Require(id.pid!=0,"missing desktop");
         shell=Process.GetProcessById((int)id.pid);
@@ -142,6 +145,7 @@ internal sealed class ExplorerHandoff : IDisposable {
         long time=shell.StartTime.ToUniversalTime().ToFileTimeUtc();
         id.lo=(uint)time;id.hi=(uint)(time>>32);
         CheckIO();
+        if(!registerForRestart)return;
         Require(RmStartSession(out session,0,new StringBuilder(33))==0,"new session");
         registered=true;
         Require(RmRegisterResources(session,0,IntPtr.Zero,1,new[]{id},0,IntPtr.Zero)==0,"register desktop");

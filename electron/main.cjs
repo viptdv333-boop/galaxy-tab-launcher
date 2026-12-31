@@ -924,13 +924,16 @@ function presentBar(options,entering=null){
   const prefs=options||taskbar.read();
   for(const win of panels.values()){
     if(win.isDestroyed())continue;
-    const onDesktop=win===bar&&(readyPanel?(dockHomeActive??desktop.isFocused()):desktop.isFocused());
+    // Until the host receives the readiness signal, it verifies the home dock.
+    // A background launch must not hide the very buttons being checked.
+    const checkingLogin=!!login&&!reported;
+    const onDesktop=win===bar&&(checkingLogin||(readyPanel?(dockHomeActive??desktop.isFocused()):desktop.isFocused()));
     const overlay=win===splitOverlay&&!onDesktop;
     // The explicit "Always show" setting must also apply when an app owns
     // the foreground. The native shape still limits it to navigation controls.
     const pinned=!prefs.auto&&win!==splitOverlay;
     const leftHome=win.onDesktop===true&&!onDesktop;
-    win.visibilityPolicy.sync(pinned||onDesktop||!!(login&&!reported),leftHome||(overlay&&entering===win));
+    win.visibilityPolicy.sync(pinned||onDesktop||checkingLogin,leftHome||(overlay&&entering===win));
     shade.showHandle(win.displayId,!onDesktop);
     if(onDesktop&&activeDockId)updateDock('','');
     if(win.onDesktop!==onDesktop){

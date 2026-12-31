@@ -29,6 +29,12 @@ internal static class AndroidTray {
             base.OnHandleDestroyed(e);
         }
     }
+    const string OpenEvent=@"Local\GalaxyLauncherOpen";
+    internal static bool RequestOpen(){
+        EventWaitHandle signal;
+        if(!EventWaitHandle.TryOpenExisting(OpenEvent,out signal))return false;
+        using(signal)return signal.Set();
+    }
     internal static void Run(){
         using(var icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath))
         using(var tray=new NotifyIcon{Icon=icon,Text=ShellText.T("Перейти в Android")}){
@@ -39,6 +45,7 @@ internal static class AndroidTray {
         bool first,requested=false;
         using(var stop=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\GalaxyTabletReturn",out first)){
             if(!first)return false;
+            using(var open=new EventWaitHandle(false,EventResetMode.AutoReset,OpenEvent))
             using(var context=new ApplicationContext())
             using(var dispatcher=new Hotkey()){
                 // A direct launch via the legacy shortcut still dismisses this icon.
@@ -52,6 +59,10 @@ internal static class AndroidTray {
                     requested=true;
                     context.ExitThread();
                 };
+                var launch=ThreadPool.RegisterWaitForSingleObject(open,delegate(object state,bool timeout){
+                    try{dispatcher.BeginInvoke(dispatcher.activate);}
+                    catch(InvalidOperationException){}
+                },null,Timeout.Infinite,true);
                 tray.Text=dispatcher.Bind()?ShellText.T("Перейти в Android")+"   ·   Ctrl + Alt + F10":ShellText.T("Перейти в Android");
                 EventHandler click=delegate(object sender,EventArgs e){
                     var mouse=e as MouseEventArgs;
@@ -67,6 +78,7 @@ internal static class AndroidTray {
                 }finally{
                     tray.Click-=click;
                     tray.Visible=false;
+                    launch.Unregister(null);
                     pending.Unregister(null);
                 }
                 return requested;

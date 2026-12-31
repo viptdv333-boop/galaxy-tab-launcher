@@ -1,11 +1,11 @@
 // Scope registrations to Android mode. Never take over an occupied shortcut.
 const fs=require('node:fs');
 const bindings={
-  home:['Super+Enter','Super+Shift+Enter'],
+  home:['Super+Enter','Super+Shift+Enter','Ctrl+Alt+Home'],
   back:['Super+Backspace','Super+Shift+Backspace'],
   recent:['Super+Tab','Super+Shift+Tab'],
   notifications:['Super+N','Super+Shift+N'],
-  quick:['Super+A','Super+Shift+A'],
+  quick:['Super+A','Super+Shift+A','Ctrl+Alt+PageUp'],
   search:['Super+S','Super+Shift+F'],
   shortcuts:['Super+/','Super+Shift+/']
 };

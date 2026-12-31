@@ -25,6 +25,9 @@ internal static class GalaxyShell {
     static readonly string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GalaxyShell");
     static readonly string Windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
     static readonly string marker=Path.Combine(Home,"windows-default");
+    // Per-user compatibility switch. It never changes the Windows logon shell.
+    static readonly string keepExplorer=Path.Combine(Home,"keep-explorer");
+    static bool KeepExplorer(){return File.Exists(keepExplorer);}
     static readonly string policy=@"Software\Microsoft\Windows\CurrentVersion\Policies\System";
     static readonly string[] Required={@"node_modules\electron\dist\electron.exe",@"electron\main.cjs",@"electron\preload.cjs",@"dist\index.html",@"native\TabletPanel.exe",@"native\OsInterop.dll"};
     [DllImport("user32.dll")]static extern IntPtr GetShellWindow();
@@ -129,13 +132,22 @@ internal static class GalaxyShell {
             update();clock.Start();return f.ShowDialog()==DialogResult.OK;
         }
     }
+    const string ActiveSwitch=@"Local\GalaxySwitchActive";
     internal static bool SwitchDesktop(bool notify=true){
+        bool first;
+        using(var gate=new EventWaitHandle(false,EventResetMode.AutoReset,ActiveSwitch,out first)){
+            return first && SwitchOnce(notify);
+        }
+    }
+    static bool SwitchOnce(bool notify){
         string message=null;
         try{
             if(!Available(Root))throw new InvalidOperationException("Файлы лаунчера недоступны.");
             using(var handoff=new ExplorerHandoff()){
-                handoff.Prepare();
-                if(!RunTablet(handoff))message="Лаунчер не запустился или завершил работу с ошибкой.";
+                bool retain=KeepExplorer();
+                handoff.Prepare(!retain);
+                if(retain)Log("Switch with Windows host retained");
+                if(!RunTablet(retain?null:handoff,keepWindows:retain))message="Лаунчер не запустился или завершил работу с ошибкой.";
             }
         }catch(Exception e){
             Log("Switch cancelled "+e.GetType().Name+" "+e.Message);
@@ -200,7 +212,7 @@ internal static class GalaxyShell {
                         throw new InvalidOperationException("Windows повторно запустила Проводник. Возврат на обычный рабочий стол.");
                     continue;
                 }
-                if(keepWindows)continue;
+                if(keepWindows||KeepExplorer())continue;
                 if(!HasExplorer()){hosting=false;continue;}
                 if(!File.Exists(release)||DateTime.UtcNow<retry)continue;
                 var next=new ExplorerHandoff();
@@ -241,7 +253,8 @@ internal static class GalaxyShell {
         finally{Desktop();AndroidTray.Run();}
         return 0;
     }
-    static bool RunTablet(ExplorerHandoff handoff=null,int hosted=0,bool preferences=false){
+    static bool RunTablet(ExplorerHandoff handoff=null,int hosted=0,bool preferences=false,bool keepWindows=false){
+        keepWindows=keepWindows||Array.IndexOf(Environment.GetCommandLineArgs(),"--test-tablet")>=0;
         if(!Available(Root)){Log("Missing launcher. Falling back.");return false;}
         string token=Guid.NewGuid().ToString("N");
         string ack=Path.Combine(Home,token+".ready");
@@ -260,8 +273,8 @@ internal static class GalaxyShell {
                         if(hosted!=0&&(!CurrentShell(hosted)||!File.Exists(ack+".settings"))){
                             Log("Hosted session changed");StopOwnTablet(child,ack);return false;
                         }
-                        if(hosted!=0||handoff!=null||!HasExplorer()||Array.IndexOf(Environment.GetCommandLineArgs(),"--test-tablet")>=0){
-                            try{WatchDesktop(child,ack,handoff,Array.IndexOf(Environment.GetCommandLineArgs(),"--test-tablet")>=0);}
+                        if(hosted!=0||handoff!=null||!HasExplorer()||keepWindows){
+                            try{WatchDesktop(child,ack,handoff,keepWindows);}
                             catch{StopOwnTablet(child,ack);throw;}
                         }else child.WaitForExit();
                         Log("Tablet exited "+child.ExitCode);return child.ExitCode==0;
@@ -289,7 +302,7 @@ internal static class GalaxyShell {
             return ResumeHosted(expected,args.Length==3);
         }
         if(args.Length>0&&args[0]=="--check-switch"){
-            try{using(var check=new ExplorerHandoff()){check.Prepare();}Log("Check only OK");return 0;}
+            try{using(var check=new ExplorerHandoff()){check.Prepare(!KeepExplorer());}Log("Check only OK");return 0;}
             catch(Exception e){Log("Check only "+e.Message);return 1;}
         }
         if(args.Length>0&&args[0]=="--verify"){
@@ -303,6 +316,14 @@ internal static class GalaxyShell {
             try{status=Enable();}catch(Exception ex){Log("Enable "+ex.GetType().Name);status=7;}
             if(status!=0&&status!=3)MessageBox.Show(ShellText.T("Не удалось подтвердить настройку входа. Код {0}. Проверьте доступность диска Z и журнал Galaxy Shell.",status));
             return status;
+        }
+        if(args.Length>0&&args[0]=="--switch"){
+            if(AndroidTray.RequestOpen())return 0;
+            EventWaitHandle active;
+            if(EventWaitHandle.TryOpenExisting(ActiveSwitch,out active)){active.Dispose();return 0;}
+            SwitchDesktop();
+            AndroidTray.Run();
+            return 0;
         }
         if(args.Length>0&&args[0]=="--choose"){
             if(Available(Root)&&Choose())SwitchDesktop();
