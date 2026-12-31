@@ -1,3 +1,4 @@
+import {focusShortcut,moveShortcutFocus} from './shortcutKeys.mjs';
 import {createPageWheel} from './pageWheel.mjs';
 import {liftDelay} from './touchTiming.mjs';
 import React,{useRef,useState,useLayoutEffect,useImperativeHandle} from 'react';
@@ -122,9 +123,14 @@ export function FolderPages({lastPage,pager,cols,items,render}){
       e.stopPropagation();const turn=wheel.current(e);
       if(turn)go(at.current+turn);
     }} onKeyDown={e=>{
-      if(['ArrowRight','ArrowLeft'].includes(e.key)){
-        e.preventDefault();go(at.current+(e.key==='ArrowRight'?1:-1));
-        requestAnimationFrame(()=>rail.current?.children[at.current]?.querySelector('button')?.focus({preventScroll:true}));
+      if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing)return;
+      if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
+        e.preventDefault();
+        const buttons=()=>Array.from(rail.current?.children[at.current]?.querySelectorAll('button[data-app]')||[]);
+        moveShortcutFocus(buttons(),e.key,sign=>{
+          go(at.current+sign);
+          requestAnimationFrame(()=>focusShortcut(buttons().at(sign>0?0:-1)));
+        });
       }
     }}>
     <div className="folderWindow" onPointerDownCapture={start} onPointerMoveCapture={track}

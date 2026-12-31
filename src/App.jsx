@@ -1,3 +1,4 @@
+import {shortcutGrid,focusShortcut,moveShortcutFocus} from './shortcutKeys.mjs';
 import {createPageWheel} from './pageWheel.mjs';
 import {formatLocale} from './locale-format.mjs';
 import {translate,useLocale} from './locale.mjs';
@@ -131,7 +132,7 @@ function Tile({app,open,menu,compact=false,move,selected,face}){
       }
       start.current=null;
     }} onPointerCancel={()=>{cancel();start.current=null;}} onContextMenu={context}
-    onClick={()=>{if(!skip.current)open(app);skip.current=false;}}>
+    onClick={e=>{if(!skip.current||e.detail===0)open(app);skip.current=false;}}>
       {face&&face!=='child'?face:<Badge app={app}><Icon app={app}/></Badge>}{!compact&&<span className="label">{app.name}</span>}
       {selected!=null&&<span className="drawerMark">{selected&&<Check size={15} strokeWidth={3}/>}</span>}
   </button>;
@@ -1073,6 +1074,15 @@ function Launcher(){
   const vertical=panel==='apps'&&tools.style.alpha&&!only;
   const count=vertical?1:Math.ceil(filtered.length/limit);
   useEffect(()=>{if(drawer>=count&&drawer>0)setDrawer(Math.max(0,count-1));},[drawer,count]);
+  const nextFocus=useRef(null);
+  React.useLayoutEffect(()=>{
+    const request=nextFocus.current;
+    if(!request)return;
+    nextFocus.current=null;
+    if(menu||folder||panel!==request.panel||!document.hasFocus())return;
+    const items=shortcutGrid(false,panel==='apps');
+    focusShortcut(items[Math.min(request.index,items.length-1)]);
+  },[page,drawer,pages,panel,menu,folder]);
   const [moveFrom,setMoveFrom]=useState(null);
   const [splitBinding,bindSplit]=useState(null);
   const [splitApp,setSplitApp]=useState('');
@@ -1281,6 +1291,49 @@ function Launcher(){
     if(isBar)return;
     const unsubscribe=api?.listen(navigate);
     const key=e=>{
+      if(e.defaultPrevented||e.isComposing)return;
+      const arrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key);
+      const typing=e.target.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]');
+      const plain=!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey;
+      const grid=(!panel||panel==='apps'||folder)&&!menu&&!tools.menu&&!moving&&!start.current?.drag&&!selection.length;
+      if(grid&&!typing&&offerUndo&&e.ctrlKey&&!e.altKey&&!e.metaKey&&e.code==='KeyZ'){
+        e.preventDefault();undoRemoval();return;
+      }
+      if(grid&&plain&&(arrow||e.key==='Enter'||e.key==='Delete')&&
+          (!typing||e.target===input.current&&e.key==='ArrowDown')&&
+          !e.target.closest?.('[role=scrollbar],[role=slider],[role=spinbutton],dialog')){
+        const items=shortcutGrid(folder,panel==='apps');
+        const active=document.activeElement;
+        const i=items.indexOf(active);
+        if(arrow){
+          e.preventDefault();
+          moveShortcutFocus(items,e.key,sign=>{
+            if(folder)return;
+            if((panel==='apps'?count:pages.length)>1){
+              nextFocus.current={panel,index:sign>0?0:Infinity};
+              flip(sign);
+            }else focusShortcut(items[sign>0?0:items.length-1]);
+          });
+          return;
+        }
+        if(i>=0){
+          e.preventDefault();
+          if(e.repeat)return;
+          if(e.key==='Enter'){
+            block.current=false;
+            active.click();
+          }else if(!panel&&!folder){
+            if(locked){lockedNotice();return;}
+            const slot=active.closest('[data-cell]');
+            const item=slot&&resolve(home[Number(slot.dataset.cell)]);
+            if(item&&item.id===active.dataset.app&&(!only||item.parts||item.command||item.homeFile)){
+              nextFocus.current={panel,index:i};
+              removeShortcut(item);
+            }
+          }
+          return;
+        }
+      }
       if(e.key==='Escape'){e.preventDefault();navigate('back');}
       else if(panel==='edit'&&document.querySelector('.edit dialog[open]'))return;
       else if(folder||tools.menu||e.target!==input.current&&e.target.closest?.('input,textarea'))return;
@@ -1291,7 +1344,7 @@ function Launcher(){
         else if(matches[0]?.windowItem)activateResult(matches[0].windowItem);
         else if(matches.length)findSetting(matches[0].key);
       }
-      else if(e.target!==input.current&&['ArrowLeft','ArrowRight'].includes(e.key))flip(e.key==='ArrowLeft'?-1:1);
+      else if(plain&&panel==='edit'&&!typing&&['ArrowLeft','ArrowRight'].includes(e.key))flip(e.key==='ArrowLeft'?-1:1);
       else if(!panel&&!menu&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.trim()){
         navigate('search');setQuery(e.key);
       }
@@ -1716,6 +1769,7 @@ function Launcher(){
     if(tools.menu||folder||!amount||menu||panel==='quick'||panel==='expanded'||panel==='notifications'||panel==='appearance')return;
     const turn=wheel.current(e);
     if(!turn)return;
+    if(document.activeElement?.matches('button[data-app]'))document.activeElement.blur();
     if(panel==='recent'){
       const line=document.querySelector('.taskTrack');
       if(!line||document.querySelector('.windowMenuCover'))return;

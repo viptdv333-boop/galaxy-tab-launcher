@@ -207,3 +207,12 @@ section.quick{width:clamp(306px,22vw,450px);max-height:calc(94vh - var(--height)
 /* The dock is a separate transparent window over the actual foreground app. */
 html:has(.bar),html:has(.bar) body {background:transparent!important}
 html:has(.bar) .bar {background:transparent!important}
+
+/* Keyboard selection stays legible against both light and dark wallpaper. */
+.screen button[data-app]:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 6px #126bdf;
+  border-radius: 16px;
+  background-color: rgb(37 121 235 / 28%);
+}
