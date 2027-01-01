@@ -1,24 +1,38 @@
 const path=require('node:path').win32;
-const {homeType,textFile}=require('./file-types.cjs');
+const {spawn}=require('node:child_process');
+const {textFile}=require('./file-types.cjs');
+const {canRunAs}=require('../src/fileActions.mjs');
 
-// The service resolves an opaque row or desktop token before calling us.
-// Never turn a renderer-supplied string into a command or a handler path.
 function launch(tool,file){
   return new Promise(resolve=>{
     const exe=path.join(process.env.SystemRoot,'System32',tool);
-    const child=require('node:child_process').spawn(exe,[file],{stdio:'ignore',detached:true,shell:false});
+    const child=spawn(exe,[file],{stdio:'ignore',detached:true,shell:false});
     child.once('error',()=>resolve(false));
     child.once('spawn',()=>{child.unref();resolve(true)});
   });
 }
-module.exports=async function openFile(shell,file,mode='open',start=launch){
+function execute(mode,file){
+  return new Promise(resolve=>{
+    const helper=path.join(__dirname,'../native/FileOpen.exe');
+    const child=spawn(helper,[mode,file],{stdio:'ignore',shell:false,timeout:120000});
+    child.once('error',()=>resolve(-1));
+    child.once('exit',code=>resolve(code??-1));
+  });
+}
+
+// Only the service can resolve file names. The renderer selects a fixed action.
+module.exports=async function openFile(file,mode='open',invoke=execute,start=launch){
   if(mode==='notepad')return start('notepad.exe',file);
   if(mode==='open-with')return start('OpenWith.exe',file);
-  if(mode!=='open')return false;
-  if(textFile(file)){
-    if(await start('notepad.exe',file))return true;
-  }else if(homeType(file)){
-    try{if(!(await shell.openPath(file)))return true}catch{}
+  if(mode!=='open'&&!(mode==='runas'&&canRunAs(file)))return false;
+  const code=await invoke(mode,file);
+  if(code===0)return true;
+  // Do not retry a declined elevation, a policy denial or a failed program
+  // as an ordinary open. The picker is only for unassociated file types.
+  if(mode==='open'&&code===1155){
+    if(textFile(file)&&await start('notepad.exe',file))return true;
+    return start('OpenWith.exe',file);
   }
-  return start('OpenWith.exe',file);
+  const reason=({2:'missing',3:'missing',5:'denied',1223:'cancelled',1260:'denied'})[code]||'unavailable';
+  throw Object.assign(new Error(reason),{fileError:reason});
 };

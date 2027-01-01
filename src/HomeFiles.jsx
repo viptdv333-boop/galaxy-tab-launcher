@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Folder,FileText,FileImage,Film,Music,FileSpreadsheet,Presentation,FileArchive,FilePlus2,FolderPlus,Copy,Share2} from 'lucide-react';
+import {canRunAs} from './fileActions.mjs';
+import {Shield,AppWindow,Folder,FileText,FileImage,Film,Music,FileSpreadsheet,Presentation,FileArchive,FilePlus2,FolderPlus,Copy,Share2} from 'lucide-react';
 import {screenKey} from './homeMode.mjs';
 
 const key='tablet.fileLinks';
@@ -71,7 +72,7 @@ export function useFileTiles(enabled,add,pin){
     }catch{}
   }
   const find=slot=>current.current.find(t=>fileSlot(t)===slot);
-  const open=app=>window.androidShell.openHomeFile(find(app.id));
+  const open=(app,action)=>window.androidShell.openHomeFile(find(app.id),action);
   return {links,find,remember,open,prune};
 }
 
@@ -92,6 +93,10 @@ export function FileChoices({choose}){
 export function FileActions({items,run}){
   if(!items.length||items.length>48||!items.every(t=>t?.homeFile))return null;
   return <>
+    {items.length===1&&items[0].homeFile!=='folder'&&<>
+      {canRunAs(items[0].name)&&<button data-file-action="runas" onClick={()=>run('runas',items)}><Shield size={19}/>Запуск от имени администратора</button>}
+      <button data-file-action="open-with" onClick={()=>run('open-with',items)}><AppWindow size={19}/>Открыть с помощью</button>
+    </>}
     <button data-file-action="copy" onClick={()=>run('copy',items)}><Copy size={19}/>Копировать</button>
     {items.every(t=>t.homeFile!=='folder')&&<button data-file-action="share" onClick={()=>run('share',items)}><Share2 size={19}/>Поделиться</button>}
   </>;

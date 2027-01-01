@@ -1,6 +1,7 @@
 import {formatLocale} from './locale-format.mjs';
 import React,{useEffect,useRef,useState} from 'react';
-import {Undo2,History,Package,Info,PanelsTopLeft,Columns3,Star,StarOff,ArrowLeft,Folder,FileText,Image,FileArchive,File,Music,Film,HardDrive,Download,Monitor,Home,Usb,ChevronRight,Check,MoreVertical,Search,LayoutGrid,List,Copy,FolderInput,Share2,Trash2,Pencil,FolderPlus,RefreshCw,X,ArrowDownUp,AppWindow} from 'lucide-react';
+import {canRunAs} from './fileActions.mjs';
+import {Shield,Undo2,History,Package,Info,PanelsTopLeft,Columns3,Star,StarOff,ArrowLeft,Folder,FileText,Image,FileArchive,File,Music,Film,HardDrive,Download,Monitor,Home,Usb,ChevronRight,Check,MoreVertical,Search,LayoutGrid,List,Copy,FolderInput,Share2,Trash2,Pencil,FolderPlus,RefreshCw,X,ArrowDownUp,AppWindow} from 'lucide-react';
 import {applyText} from './typography.mjs';
 import {holdDelay,touchContext,feedbackDelay} from './touchTiming.mjs';
 import {dismissKeys} from './TouchKeyboard';
@@ -210,7 +211,7 @@ export default function MyFiles(){
   async function openFile(item){
     if(carry||active.current)return;
     const r=await api.files({action:'open',ids:[item.id]}).catch(()=>null);
-    if(!r?.ok)toast(errors[r?.error]||'Не удалось открыть файл');
+    if(!r?.ok&&r?.error!=='cancelled')toast(errors[r?.error]||'Не удалось открыть файл');
   }
   async function run(action,at=folder?.id,selectName){
     if(active.current){if(action==='requested')pending.current=true;return}
@@ -263,12 +264,13 @@ export default function MyFiles(){
       if(action==='place'||action==='trash'||out?.ok&&['create','rename','clear','move','copy','zip','unzip'].includes(action))
         await read(at);
       if(!out?.ok){
+        if(['open','runas','open-with','notepad'].includes(action)&&out?.error==='cancelled')return;
         const reason=errors[out?.error]||'Не удалось выполнить действие';
         toast(out?.failed?'Готово · '+out.done+'. Пропущено · '+out.failed+'. '+reason:reason);
       }else if(out.warning)toast('Действие выполнено. '+errors[out.warning]);
       else if(action==='pin'){pick([]);toast(out.status==='exists'?'Ярлык уже на главном экране':'Ярлык добавлен на главный экран')}
       else if(acceptingDrop||action==='place'||action==='trash')toast('Готово · '+out.done);
-      else if(['share','open','open-with','notepad'].includes(action))pick([]);
+      else if(['share','open','runas','open-with','notepad'].includes(action))pick([]);
     }catch(e){toast(errors[e.message]||'Не удалось открыть папку')}
     finally{
       report(null);active.current=false;lock(false);
@@ -485,6 +487,7 @@ export default function MyFiles(){
       </section>:dialog==='actions'?<section className="mfMore" role="menu">
         {count===1&&first&&<>
           <Tool text name="Открыть" icon={first.type==='folder'?Folder:File} run={()=>first.type==='folder'?run('list',first.id):run('open')}/>
+          {first.type!=='folder'&&canRunAs(first.name)&&<Tool text name="Запуск от имени администратора" icon={Shield} run={()=>run('runas')}/>}
           {first.type!=='folder'&&<Tool text name="Открыть с помощью" icon={AppWindow} run={()=>ask('handlers')}/>}
           <Tool text name="Закрепить на рабочем столе" icon={Home} run={()=>run('pin')}/>
           <Tool text name="Выбрать" icon={Check} run={dismissDialog}/>

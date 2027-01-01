@@ -25,6 +25,7 @@ const power={
 };
 const batteryName={en:'Battery',fr:'Batterie',de:'Akku',zh:'电池',it:'Batteria',mn:'Зай',es:'Batería',tr:'Pil'};
 const fileActions={
+  'Запуск от имени администратора':['Run as administrator','Exécuter en tant qu’administrateur','Als Administrator ausführen','以管理员身份运行','Esegui come amministratore','Администраторын эрхээр ажиллуулах','Ejecutar como administrador','Yönetici olarak çalıştır'],
   'Открыть':['Open','Ouvrir','Öffnen','打开','Apri','Нээх','Abrir','Aç'],
   'Открыть с помощью':['Open with','Ouvrir avec','Öffnen mit','打开方式','Apri con','Программаар нээх','Abrir con','Birlikte aç'],
   'Блокнот':['Notepad','Bloc-notes','Editor','记事本','Blocco note','Тэмдэглэлийн дэвтэр','Bloc de notas','Not Defteri'],

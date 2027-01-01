@@ -28,7 +28,7 @@ function openFolder(file){
     child.once('spawn',()=>{child.unref();resolve(true)});
   });
 }
-module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFolder,transfer=require('./file-transfer.cjs')}){
+module.exports=function homeFiles({safeStorage,dialog,openFile=require('./file-open.cjs'),openDirectory=openFolder,transfer=require('./file-transfer.cjs')}){
   let picking=false,transferring=false;
   async function decode(arg){
     if(typeof arg?.token!=='string'||arg.token.length>300000)return null;
@@ -66,10 +66,10 @@ module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFo
           const response=await dialog.showOpenDialog(win,{
             title:folder?'Ярлык папки':'Ярлыки файлов',buttonLabel:'На главный экран',
             properties:[folder?'openDirectory':'openFile','multiSelections','dontAddToRecent'],
-            ...(!folder?{filters:[{name:'Документы и медиафайлы',extensions:[...formats.keys()]}]}:{})
+            ...(!folder?{filters:[{name:'Все файлы',extensions:['*']},{name:'Документы и медиафайлы',extensions:[...formats.keys()]}]}:{})
           });
           if(response.canceled||win.isDestroyed())return null;
-          return await add(response.filePaths);
+          return await add(response.filePaths,true);
         }finally{picking=false}
       }
       if(action==='copy'||action==='share'){
@@ -86,11 +86,13 @@ module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFo
           return {ok:await transfer(action,[...paths])};
         }finally{transferring=false}
       }
-      if(action!=='open')return null;
+      if(!['open','runas','open-with'].includes(action))return null;
       const item=await target(arg);
       if(!item||win.isDestroyed())return null;
-      return {ok:item.type==='folder'?await openDirectory(item.file):await require('./file-open.cjs')(shell,item.file)};
-    }catch{return {error:'unavailable'}}
+      if(action!=='open'&&(!win.isFocused()||win.isMinimized()||item.type==='folder'))return null;
+      if(action==='runas'&&!require('../src/fileActions.mjs').canRunAs(item.file))return null;
+      return {ok:item.type==='folder'?await openDirectory(item.file):await openFile(item.file,action)};
+    }catch(error){return {error:error.fileError||'unavailable'}}
   }
   // This is a parent-only method. No renderer can supply a destination.
   request.relocate=async(changes,links)=>{

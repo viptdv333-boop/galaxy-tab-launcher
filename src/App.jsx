@@ -1401,7 +1401,8 @@ function Launcher(){
     close();
     try{
       if(item.homeFile){
-        if(!(await files.open(item))?.ok)notify('Не удалось открыть «'+item.name+'». Проверьте доступ к диску и файлу.');
+        const result=await files.open(item);
+        if(!result?.ok&&result?.error!=='cancelled')notify('Не удалось открыть «'+item.name+'». Проверьте доступ к диску и файлу.');
         return;
       }
       if(item.command){
@@ -1697,10 +1698,12 @@ function Launcher(){
     if(transferringFiles.current)return;
     transferringFiles.current=true;
     setMenu(null);
-    const failed=action==='copy'?'Не удалось скопировать. Проверьте доступ к файлам':'Не удалось открыть меню «Поделиться»';
+    const launch=action==='runas'||action==='open-with';
+    const failed=launch?'Не удалось открыть файл':action==='copy'?'Не удалось скопировать. Проверьте доступ к файлам':'Не удалось открыть меню «Поделиться»';
     try{
       const targets=items.map(app=>files.find(app.id));
-      const result=await api.transferHomeFiles(action,targets);
+      const result=launch?await files.open(items[0],action):await api.transferHomeFiles(action,targets);
+      if(result?.error==='cancelled')return;
       if(!result?.ok){notify(failed);return}
       const ids=new Set(items.map(t=>t.id));
       select(prev=>prev.filter(x=>!ids.has(resolve(pages[x.page]?.[x.index])?.id)));

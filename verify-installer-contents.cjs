@@ -15,6 +15,7 @@ async function main(){
     const assets=await fsp.readdir(path.join(source,'resources/app/dist/assets'));
     const files=['Galaxy Tab Launcher.exe','GalaxyShell.exe','resources/app/electron/main.cjs',
       'resources/app/electron/navigation-shape.cjs','resources/app/dist/index.html',
+      'resources/app/native/FileOpen.exe','resources/app/electron/file-open.cjs','resources/app/src/fileActions.mjs',
       'resources/app/native/TabletPanel.exe',
       ...assets.filter(n=>/\.(js|css)$/.test(n)).map(n=>'resources/app/dist/assets/'+n)];
     const temp=await fsp.mkdtemp(path.join(os.tmpdir(),'galaxy-installer-check-'));

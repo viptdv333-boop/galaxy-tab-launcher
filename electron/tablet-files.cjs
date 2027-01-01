@@ -30,8 +30,8 @@ async function check(p){
   return stat;
 }
 const stamp=st=>[st.dev,st.ino,st.birthtimeMs,...(st.isFile()?[st.size,st.mtimeMs]:[])].join('/');
-const code=e=>e.message==='bin'?'bin':['missing','changed','redirect','link'].includes(e.message)?'missing':({EPERM:'denied',EACCES:'denied',ENOENT:'missing',EEXIST:'exists',EBUSY:'busy',ENOSPC:'space'})[e.code]||'unavailable';
-module.exports=function create({roots,library,recycle,thumbnail,focused,pin,stars,moved,open,openWith,trash,progress,explore,newWindow,drop,op=operate,share=transfer}){
+const code=e=>e.fileError||(e.message==='bin'?'bin':['missing','changed','redirect','link'].includes(e.message)?'missing':({EPERM:'denied',EACCES:'denied',ENOENT:'missing',EEXIST:'exists',EBUSY:'busy',ENOSPC:'space'})[e.code]||'unavailable');
+module.exports=function create({roots,library,recycle,thumbnail,focused,pin,stars,moved,open,trash,progress,explore,newWindow,drop,op=operate,share=transfer}){
   let destination,offer,cancelCopy,scan,binView,confirmation,searchIds=[];
   function stop(){stopped=true;cancelCopy?.()}
   let places=new Map(),entries=new Map(),inFavorites=false,carry=null,busy=false,ticket=0,stopped=false;
@@ -259,7 +259,7 @@ module.exports=function create({roots,library,recycle,thumbnail,focused,pin,star
     }
     let rows=selected(ids);
     if(action==='open'&&!rows&&Array.isArray(ids)&&ids.length===1&&side.has(ids[0]))rows=[side.get(ids[0])];
-    if(!rows&&['pin','open','open-with','notepad','locate'].includes(action)&&Array.isArray(ids)&&ids.length===1&&inFavorites){
+    if(!rows&&['pin','open','runas','open-with','notepad','locate'].includes(action)&&Array.isArray(ids)&&ids.length===1&&inFavorites){
       const item=entries.get(ids[0]);
       if(item?.file)rows=[item];
     }
@@ -304,15 +304,14 @@ module.exports=function create({roots,library,recycle,thumbnail,focused,pin,star
       for(const row of rows)await current(row);
       return {ok:await share('share',rows.map(r=>r.file))};
     }
-    if(['open','open-with','notepad','rename'].includes(action)){
+    if(['open','runas','open-with','notepad','rename'].includes(action)){
       if(rows.length!==1)return {error:'missing'};
       const r=rows[0];await current(r);
       if(action!=='rename'){
         if(r.type==='folder')return {error:'format'};
-        const picker=action!=='open'||kind(r.file)==='file';
-        if(picker&&!openWith)return {error:'format'};
+        if(action==='runas'&&!require('../src/fileActions.mjs').canRunAs(r.file))return {error:'format'};
         if(!focused())return {error:'focus'};
-        const ok=picker?await openWith(r.file,action==='open'?'open-with':action):await open(r.file);
+        const ok=await open(r.file,action);
         if(ok)library?.remember(r.file);
         return {ok};
       }
