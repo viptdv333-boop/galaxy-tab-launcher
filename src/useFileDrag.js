@@ -3,7 +3,7 @@ import {holdDelay} from './touchTiming.mjs';
 
 // One finger owns the lift. While it stays down, the other hand can tap
 // additional items or scroll the list without changing the held item.
-export function useFileDrag({list,label,ignore,items,selected,pick,limit,canLift,local,release,toast}){
+export function useFileDrag({list,label,ignore,items,selected,pick,limit,canLift,local,release,toast,onHold}){
   const hold=useRef(null);
   const reset=()=>{
     const s=hold.current;
@@ -105,6 +105,8 @@ export function useFileDrag({list,label,ignore,items,selected,pick,limit,canLift
       if(!s||s.id!==e.pointerId)return;
       const cell=s.target;
       reset();
+      if(s.selecting&&!s.other&&!s.moving&&s.end==null&&s.payload.length===1&&
+         Math.hypot(e.clientX-s.startX,e.clientY-s.startY)<10)onHold?.();
       if(!s.selecting||s.other||!canLift)return;
       const {clientX:x,clientY:y}=e;
       if(x<0||y<0||x>=innerWidth||y>=innerHeight){

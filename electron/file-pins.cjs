@@ -42,7 +42,7 @@ module.exports=function pins({ipcMain,desktop,homeFiles}){
     if(typeof file!=='string'||pending)return {error:'busy'};
     const host=desktop();
     if(!host||host.isDestroyed())return {error:'unavailable'};
-    const tile=await homeFiles(null,'drop',[file]);
+    const tile=await homeFiles(null,'pin',[file]);
     if(!tile?.items?.length)return {error:'format'};
     if(pending||host!==desktop()||host.isDestroyed()||host.webContents.isLoadingMainFrame())return {error:'busy'};
     const wc=host.webContents,id=randomUUID();

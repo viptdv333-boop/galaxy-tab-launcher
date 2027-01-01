@@ -155,7 +155,8 @@ async function create(location,beside,another=false){
   },
   newWindow:dir=>create(dir,handle),drop:(rows,x,y)=>transfer(view,rows,x,y),
   pin:file=>ask('pin-file',file),moved:changes=>ask('files-moved',changes),
-  open:async file=>!(await shell.openPath(file)),trash:file=>shell.trashItem(file),
+  open:file=>require('./file-open.cjs')(shell,file),
+  openWith:(file,mode)=>require('./file-open.cjs')(shell,file,mode),trash:file=>shell.trashItem(file),
   explore:folder=>new Promise(resolve=>{
     const p=require('node:child_process').spawn(path.join(process.env.SystemRoot,'explorer.exe'),[folder],
       {detached:true,stdio:'ignore'});

@@ -24,7 +24,16 @@ const power={
   tr:['Şarj oluyor','Güce bağlı','Şebeke gücü','Pilden çalışıyor','Güç kaynağı bilinmiyor']
 };
 const batteryName={en:'Battery',fr:'Batterie',de:'Akku',zh:'电池',it:'Batteria',mn:'Зай',es:'Batería',tr:'Pil'};
+const fileActions={
+  'Открыть':['Open','Ouvrir','Öffnen','打开','Apri','Нээх','Abrir','Aç'],
+  'Открыть с помощью':['Open with','Ouvrir avec','Öffnen mit','打开方式','Apri con','Программаар нээх','Abrir con','Birlikte aç'],
+  'Блокнот':['Notepad','Bloc-notes','Editor','记事本','Blocco note','Тэмдэглэлийн дэвтэр','Bloc de notas','Not Defteri'],
+  'Выбрать приложение Windows':['Choose a Windows app','Choisir une application Windows','Windows-App auswählen','选择 Windows 应用','Scegli un’app di Windows','Windows программ сонгох','Elegir una aplicación de Windows','Windows uygulaması seç'],
+  'Закрепить на рабочем столе':['Pin to Home screen','Épingler sur l’écran d’accueil','An Startbildschirm anheften','固定到主屏幕','Aggiungi alla schermata Home','Үндсэн дэлгэцэд бэхлэх','Fijar en la pantalla de inicio','Ana ekrana sabitle']
+};
+const fileLocales=['en','fr','de','zh','it','mn','es','tr'];
 export function extra(locale,key){
+  if(Object.hasOwn(fileActions,key))return fileActions[key][fileLocales.indexOf(locale)];
   if(key==='Батарея')return batteryName[locale];
   const i=labels.indexOf(key);if(i>=0)return values[locale]?.[i];
   const p=powerLabels.indexOf(key);return p<0?undefined:power[locale]?.[p];

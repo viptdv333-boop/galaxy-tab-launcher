@@ -9,10 +9,10 @@ const allowed=p=>typeof p==='string'&&p.length<=32767&&/^[a-z]:\\/i.test(p)&&p==
 function fileId(file,type){
   return 'file:'+createHash('sha256').update(JSON.stringify([file,type])).digest('hex');
 }
-async function inspect(file){
+async function inspect(file,generic=false){
   if(!allowed(file))return null;
   const st=await fs.lstat(file);
-  const type=st.isDirectory()?'folder':st.isFile()&&homeType(file);
+  const type=st.isDirectory()?'folder':st.isFile()&&(homeType(file)||(generic&&'file'));
   if(!type||st.isSymbolicLink())return null;
   const name=path.basename(file)||file;
   const id=fileId(file,type);
@@ -40,15 +40,15 @@ module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFo
   async function target(arg){
     const file=await decode(arg);
     if(!file||arg.unavailable)return null;
-    const item=await inspect(file);
+    const item=await inspect(file,arg.type==='file');
     if(!item||item.name!==arg.name||item.id!==arg.id||item.type!==arg.type)return null;
     return {file,...item};
   }
-  async function add(paths){
+  async function add(paths,generic=false){
     if(!Array.isArray(paths)||!paths.length||paths.length>48)return {error:'limit'};
     const result=[];
     for(const file of new Set(paths)){
-      const tile=await inspect(file).catch(()=>null);
+      const tile=await inspect(file,generic).catch(()=>null);
       if(!tile)continue;
       const secret=await safeStorage.encryptStringAsync(JSON.stringify({kind:'home-file-v1',file}));
       result.push({...tile,token:secret.toString('base64')});
@@ -57,7 +57,7 @@ module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFo
   }
   async function request(win,action,arg){
     try{
-      if(action==='drop')return await add(arg);
+      if(action==='drop'||action==='pin')return await add(arg,action==='pin');
       if(action==='pick'&&(arg==='folder'||arg==='file')){
         if(picking)return null;
         picking=true;
@@ -89,7 +89,7 @@ module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFo
       if(action!=='open')return null;
       const item=await target(arg);
       if(!item||win.isDestroyed())return null;
-      return {ok:item.type==='folder'?await openDirectory(item.file):!(await shell.openPath(item.file))};
+      return {ok:item.type==='folder'?await openDirectory(item.file):await require('./file-open.cjs')(shell,item.file)};
     }catch{return {error:'unavailable'}}
   }
   // This is a parent-only method. No renderer can supply a destination.
@@ -111,7 +111,7 @@ module.exports=function homeFiles({safeStorage,dialog,shell,openDirectory=openFo
       const file=cursor===old?match.to:path.join(match.to,path.relative(cursor,old));
       if(!allowed(file))throw Error('invalid');
       const type=tile.type==='folder'?'folder':homeType(file)||'file';
-      const item=await inspect(file).catch(()=>null);
+      const item=await inspect(file,tile.type==='file'&&!tile.unavailable).catch(()=>null);
       const secret=await safeStorage.encryptStringAsync(JSON.stringify({kind:'home-file-v1',file}));
       const next={name:path.basename(file),type,id:fileId(file,type),token:secret.toString('base64')};
       if(!item||item.type!==type)next.unavailable=true;

@@ -57,7 +57,7 @@
 .myFiles form p{overflow-wrap:anywhere}
 .myFiles form>div{display:flex;color:var(--accent);font-weight:600}
 .myFiles form button{flex:1;padding:0 4px}
-.myFiles .mfToast{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;background:#38383e;color:white;max-width:90%;border-radius:26px;padding:14px 20px;box-shadow:0 4px 16px #0003}
+.myFiles .mfToast{pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);bottom:80px;background:#38383e;color:white;max-width:90%;border-radius:26px;padding:14px 20px;box-shadow:0 4px 16px #0003}
 @media(max-width:720px){.myFiles aside{display:none}.myFiles main{padding:4px 6px}.myFiles header strong{font-size:17px}}
 @media(max-width:510px){.myFiles .mfActions{justify-content:flex-start}.myFiles footer{font-size:13px}.myFiles .mfRows button{gap:10px}.myFiles .mfRows[data-grid=true]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -72,6 +72,8 @@
 @media(max-width:560px){.myFiles header strong{font-size:1.05em}.myFiles footer{font-size:14px}.myFiles .mfActions button{font-size:12px}}
 
 .myFiles .mfCover .mfMore{top:auto;bottom:min(70px,14vh);max-height:84vh;max-width:calc(100% - 24px)}
+.myFiles .mfCover[data-popover]{pointer-events:none;background:transparent}
+.myFiles .mfCover[data-popover] .mfMore{pointer-events:auto;max-height:calc(100% - 90px)}
 .myFiles .mfMore button span{white-space:normal;text-align:left}
 .myFiles [data-kind=favorites],.myFiles .mfRows button>svg.mfStar{color:#f3a715}
 .myFiles .mfRows[data-grid=true] button>svg.mfStar{display:block;position:absolute;top:7px;right:9px}

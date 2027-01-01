@@ -90,7 +90,7 @@ function ParentColumn({folder,next,open,visit,select,busy,staging}){
           }}
           onPointerMove={e=>{const s=press.current;if(s&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>10)clear()}}
           onPointerUp={clear} onPointerCancel={clear} onLostPointerCapture={clear}
-          onContextMenu={e=>e.preventDefault()}
+          onContextMenu={e=>{e.preventDefault();if(!busy&&!staging&&!touchContext(e)){clear();select(folder.id,item.name)}}}
           onClick={e=>{
             if(ignore.current&&e.detail)return;
             if(item.type!=='folder')open(item);
@@ -198,6 +198,7 @@ export default function MyFiles(){
     expand(480);edit(false);show(result);pick(marked);filter(null);
     if(selectName&&!child)toast(errors.missing);
     if(scroll.current)scroll.current.scrollTop=0;
+    return child;
   }
   React.useLayoutEffect(()=>{
     if(!reveal.current||!scroll.current)return;
@@ -215,7 +216,11 @@ export default function MyFiles(){
     if(active.current){if(action==='requested')pending.current=true;return}
     reset();active.current=true;lock(true);ask('');tell('');dismissKeys();
     try{
-      if(['list','root','requested','locate'].includes(action))return await read(action==='root'?null:at,action==='requested',action==='locate',action==='locate'?first?.name:selectName);
+      if(['list','root','requested','locate','neighbor'].includes(action)){
+        const child=await read(action==='root'?null:at,action==='requested',action==='locate',action==='locate'?first?.name:selectName);
+        if(action==='neighbor'&&child)ask('actions');
+        return;
+      }
       if(action==='bin-confirm'){
         if(!plan)return;
         const result=await api.files({action,confirm:plan.confirm});
@@ -263,7 +268,7 @@ export default function MyFiles(){
       }else if(out.warning)toast('Действие выполнено. '+errors[out.warning]);
       else if(action==='pin'){pick([]);toast(out.status==='exists'?'Ярлык уже на главном экране':'Ярлык добавлен на главный экран')}
       else if(acceptingDrop||action==='place'||action==='trash')toast('Готово · '+out.done);
-      else if(action==='share')pick([]);
+      else if(['share','open','open-with','notepad'].includes(action))pick([]);
     }catch(e){toast(errors[e.message]||'Не удалось открыть папку')}
     finally{
       report(null);active.current=false;lock(false);
@@ -279,7 +284,8 @@ export default function MyFiles(){
   }
   const back=()=>{
     if(reset()||dismissKeys()||busy)return;
-    if(dialog)dismissDialog();
+    if(dialog==='handlers')ask('actions');
+    else if(dialog)dismissDialog();
     else if(selecting&&!(favoriteOrigin.current&&locatedSelection.current===selected&&crumbs.length===entryDepth.current)){edit(false);pick([])}
     else if(search!==null)filter(null);
     else if(folder&&favoriteOrigin.current&&crumbs.length===entryDepth.current)run('list',favoriteOrigin.current);
@@ -341,6 +347,7 @@ export default function MyFiles(){
   };
   const {controls,reset,capture}=useFileDrag({
     list:scroll,label:dragLabel,ignore,items:sorted,selected,pick,limit,toast,
+    onHold:()=>{if(!bin)ask('actions')},
     canLift:selectable&&!bin&&!favorites,local:!!folder&&!collection,
     release:(ids,target,e)=>{
       if(target)return run('drop-folder',folder.id,{ids,target});
@@ -352,12 +359,18 @@ export default function MyFiles(){
   function gesture(item,index){
     return {
       ...controls(item,index,selectable),
-      onContextMenu:e=>{e.preventDefault();if(selectable&&!touchContext(e)&&!ignore.current){reset();choose(item.id)}},
+      onContextMenu:e=>{
+        e.preventDefault();
+        if(!selectable||touchContext(e))return;
+        reset();
+        if(bin)return choose(item.id);
+        if(!chosen.has(item.id))pick([item.id]);
+        ask('actions');
+      },
       onClick:async e=>{
         if(ignore.current&&e.detail){ignore.current=false;return}
         if(count||bin)return choose(item.id);
         if(item.type==='folder'||item.type==='collection')return run('list',item.id);
-        if(item.type==='file'&&library)return choose(item.id);
         return openFile(item);
       }
     };
@@ -369,6 +382,10 @@ export default function MyFiles(){
   // deliver the release click to an entirely different row under the finger.
   return <div className="myFiles" data-theme={theme}
     {...capture}
+    onPointerDownCapture={e=>{
+      capture.onPointerDownCapture(e);
+      if(dialog==='actions'&&!e.target.closest('.mfMore'))ask('');
+    }}
     onClickCapture={e=>{
       if(ignore.current&&(e.detail||touchContext(e))){e.preventDefault();e.stopPropagation();ignore.current=false}
     }}>
@@ -392,7 +409,7 @@ export default function MyFiles(){
       {folder&&<nav ref={rail}><Tool name="Главная" icon={Home} run={()=>run('root')}/>{crumbs.map(c=><React.Fragment key={c.id}><ChevronRight size={16}/><button onClick={()=>run('list',c.id)}>{c.name}</button></React.Fragment>)}</nav>}
       <div className="mfPanes" data-columns={number}>
       {parents.map((parent,i)=><ParentColumn key={parent.id} folder={parent} next={(parents[i+1]||folder).name}
-        open={openFile} visit={id=>run('list',id)} select={(id,name)=>{ignore.current=true;run('list',id,name)}}
+        open={openFile} visit={id=>run('list',id)} select={(id,name)=>{ignore.current=true;run('neighbor',id,name)}}
         busy={busy||!!count} staging={!!carry}/>)}
       <div className="mfRows" ref={scroll} data-grid={grid} data-root={!folder}>
         {deep&&search!==null&&<div className="mfLoad" role="status">{!found?'Поиск в подпапках…':found.error?'Не удалось выполнить поиск':found.limited?'Поиск ограничен. Уточните запрос.':'Поиск в подпапках'}</div>}
@@ -441,8 +458,8 @@ export default function MyFiles(){
         </footer>}
     </main>
     <span ref={dragLabel} className="mfDragging" hidden/>
-    {notice&&<div className="mfToast" role="status" onClick={()=>tell('')}>{notice}</div>}
-    {dialog&&<div className="mfCover" onClick={e=>{if(e.target===e.currentTarget)dismissDialog()}}>
+    {notice&&<div className="mfToast" role="status">{notice}</div>}
+    {dialog&&<div className="mfCover" data-popover={dialog==='actions'||undefined} onClick={e=>{if(e.target===e.currentTarget)dismissDialog()}}>
       {dialog==='bin'&&plan?<section className="mfDetails mfConfirmBin" role="alertdialog" aria-label={plan.mode==='restore'?'Восстановление':'Удаление навсегда'}>
         <h3>{plan.all?'Очистить корзину?':plan.mode==='restore'?'Вернуть на прежнее место?':'Удалить навсегда?'}</h3>
         {plan.single?<><strong>{plan.single.name}</strong><small>{plan.single.parent}</small></>:<strong>Объектов · {plan.total}</strong>}
@@ -461,13 +478,22 @@ export default function MyFiles(){
         <Tool text name="Копировать сюда" icon={Copy} run={()=>run('receive-copy')}/>
         <Tool text name="Переместить сюда" icon={FolderInput} run={()=>run('receive-move')}/>
         <Tool text name="Отмена" icon={X} run={dismissDialog}/>
+      </section>:dialog==='handlers'&&count===1?<section className="mfMore" role="menu" aria-label="Открыть с помощью">
+        <Tool text name="Назад" icon={ArrowLeft} run={()=>ask('actions')}/>
+        <Tool text name="Блокнот" icon={FileText} run={()=>run('notepad')}/>
+        <Tool text name="Выбрать приложение Windows" icon={AppWindow} run={()=>run('open-with')}/>
       </section>:dialog==='actions'?<section className="mfMore" role="menu">
+        {count===1&&first&&<>
+          <Tool text name="Открыть" icon={first.type==='folder'?Folder:File} run={()=>first.type==='folder'?run('list',first.id):run('open')}/>
+          {first.type!=='folder'&&<Tool text name="Открыть с помощью" icon={AppWindow} run={()=>ask('handlers')}/>}
+          <Tool text name="Закрепить на рабочем столе" icon={Home} run={()=>run('pin')}/>
+          <Tool text name="Выбрать" icon={Check} run={dismissDialog}/>
+        </>}
         {!collection&&folder&&count>0&&<Tool text name="Создать ZIP-архив" icon={Folder} run={()=>prompt('zip')}/>}
         {!collection&&folder&&count===1&&/\.zip$/i.test(first?.name||'')&&<Tool text name="Распаковать ZIP" icon={FolderInput} run={()=>prompt('unzip')}/>}
         {count===1&&<Tool text name="Сведения" icon={Info} run={()=>run('details')}/>}
         {count===1&&library&&<Tool text name="Расположение" icon={Folder} run={()=>run('locate')}/>}
         <Tool text name={unstar?'Убрать из избранного':'Добавить в избранное'} icon={unstar?StarOff:Star} run={()=>run(unstar?'unstar':'star')}/>
-        {count===1&&first?.type!=='file'&&<Tool text name="Добавить на главный экран" icon={Home} run={()=>run('pin')}/>}
         {count===1&&!favorites&&<Tool text name="Переименовать" icon={Pencil} run={()=>prompt('rename')}/>}
       </section>:dialog==='menu'?<section role="menu">
         {bin&&<Tool text name="Изменить" icon={Check} disabled={!sorted.length} run={()=>{edit(true);ask('')}}/>}
