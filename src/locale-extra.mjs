@@ -25,6 +25,8 @@ const power={
 };
 const batteryName={en:'Battery',fr:'Batterie',de:'Akku',zh:'电池',it:'Batteria',mn:'Зай',es:'Batería',tr:'Pil'};
 const fileActions={
+  'Закрыть приложение':['Close app','Fermer l’application','App schließen','关闭应用','Chiudi app','Аппыг хаах','Cerrar aplicación','Uygulamayı kapat'],
+  'Закрыть все окна':['Close all windows','Fermer toutes les fenêtres','Alle Fenster schließen','关闭所有窗口','Chiudi tutte le finestre','Бүх цонхыг хаах','Cerrar todas las ventanas','Tüm pencereleri kapat'],
   'Запуск от имени администратора':['Run as administrator','Exécuter en tant qu’administrateur','Als Administrator ausführen','以管理员身份运行','Esegui come amministratore','Администраторын эрхээр ажиллуулах','Ejecutar como administrador','Yönetici olarak çalıştır'],
   'Открыть':['Open','Ouvrir','Öffnen','打开','Apri','Нээх','Abrir','Aç'],
   'Открыть с помощью':['Open with','Ouvrir avec','Öffnen mit','打开方式','Apri con','Программаар нээх','Abrir con','Birlikte aç'],

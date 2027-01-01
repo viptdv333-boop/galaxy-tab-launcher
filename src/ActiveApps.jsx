@@ -91,6 +91,46 @@ export function confirmedWindows(snapshot,current){
     return w.windowToken||now.title===w.title;
   });
 }
+// Only close the instances shown when the shortcut menu was opened.
+export function ShortcutClose({app,api,notify,dismiss}){
+  const [windows,setWindows]=useState(null),[confirm,ask]=useState(false);
+  const mounted=useRef(false),pending=useRef(false);
+  useEffect(()=>{
+    let live=true;
+    mounted.current=true;
+    api.getWindows('shortcut').then(list=>{
+      if(!live||!Array.isArray(list))return;
+      syncKept(list);
+      setWindows(list.filter(w=>(w.appKey||w.system)===app.id&&w.windowToken&&!protectedIds.has(w.id)));
+    }).catch(()=>{if(live)setWindows([])});
+    return ()=>{live=false;mounted.current=false};
+  },[app.id,api]);
+  if(!windows?.length)return null;
+  async function stop(e){
+    e.stopPropagation();
+    if(pending.current)return;
+    if(windows.length>1&&!confirm){ask(true);return}
+    pending.current=true;
+    try{
+      const list=await api.getWindows('shortcut');
+      if(!mounted.current)return;
+      if(!Array.isArray(list))throw Error();
+      syncKept(list);
+      const targets=confirmedWindows(windows,list);
+      if(targets.length!==windows.length){dismiss();notify('Список окон изменился');return}
+      const sent=await api.closeWindows(targets.map(w=>w.id),undefined,targets.map(w=>w.windowToken));
+      if(mounted.current)dismiss();
+      if(!Array.isArray(sent)||sent.length!==targets.length)notify('Не все окна приняли команду закрытия');
+    }catch{
+      if(mounted.current){dismiss();notify('Не удалось закрыть окно')}
+    }finally{pending.current=false}
+  }
+  return <button role="menuitem" data-close-app="" onClick={stop}>
+    <X/>{confirm?'Закрыть все окна':'Закрыть приложение'}
+    {windows.length>1&&<span className="closeCount">{windows.length}</span>}
+  </button>;
+}
+
 export function ShortcutInfo({app,api,back,Icon,launch,close,notify}){
   const [rows,set]=useState(null),[request,ask]=useState(null),[pending,mark]=useState(new Set());
   const alive=useRef(false),sending=useRef(false),sequence=useRef(0);

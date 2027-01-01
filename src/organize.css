@@ -249,11 +249,6 @@ section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
 }
 
 .shortcutFooter:empty{display:none}
-.screen .menu .shortcutFooter:not(:empty){display:flex;align-items:stretch;border-top:1px solid #8884;margin-top:3px;padding-top:3px}
-.screen .menu .shortcutFooter button{display:flex;justify-content:center;text-align:center;gap:5px;font-weight:500;border:0;background:transparent;padding:6px;touch-action:pan-y}
-.screen .menu .shortcutFooter:has(button+button) button{height:auto;min-height:66px;flex:1;flex-direction:column;font-size:12px}
-.screen .menu .shortcutFooter button svg{width:20px;height:20px;flex:none}
-.screen .menu .shortcutFooter button:hover,.screen .menu .shortcutFooter button:active{background:#8883}
 
 .screen .menu.glass button[data-app-action],.dockPopover button[data-home-drag]{touch-action:none}
 .symbol.actionSymbol{position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff2b,#00000013),var(--command-tint);color:white;overflow:visible}
@@ -263,10 +258,6 @@ section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
 .actionOwner>.symbol>svg{width:68%;height:68%}
 .actionOwner>.symbol.monogram{font-size:0}
 
-.screen .menu .shortcutFooter button{min-width:0;line-height:1.16}
-.screen .menu .shortcutFooter button[data-remove-home]{flex:1.3}
-.screen .menu .shortcutFooter:has(button:nth-child(3)) button{padding-inline:3px;flex:1;overflow-wrap:normal}
-.screen .menu .shortcutFooter:has(button:nth-child(3)) button:last-child{flex:1.24}
 .undoHome{position:absolute;bottom:max(86px,12vh);left:50%;transform:translateX(-50%);z-index:9;
   display:flex;align-items:center;gap:12px;max-width:94vw;width:max-content;padding:3px 6px 3px 20px;
   background:#25262bf7;color:white;border-radius:29px;box-shadow:0 4px 20px #0002;font-size:14px}
@@ -299,16 +290,11 @@ section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
   color:#1366d8;background:white;border-radius:50%;font:600 21px/1 "Segoe UI",sans-serif;pointer-events:none;
 }
 
-.screen .menu .shortcutWindows{display:flex;gap:3px;padding-block:4px;border-block:1px solid #8883}
-.screen .menu .shortcutWindows button{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:61px;line-height:1.18;padding:5px 0;font-size:12px;text-align:center;touch-action:pan-y}
-.screen .menu .shortcutWindows button:only-child{flex-direction:row}
 .screen .menu .shortcutPositions header{display:flex;gap:8px;align-items:center;border-bottom:1px solid #8883;font-size:15px}
 .screen .menu .shortcutPositions header button{width:46px;justify-content:center}
 .screen .menu .shortcutPositions button[data-side]{display:flex;gap:14px;align-items:center;justify-content:flex-start;padding-inline:13px;border:0;touch-action:pan-y}
 .screen .menu :is(.shortcutWindows,.shortcutPositions) svg{width:20px;height:20px;flex:none}
 
-.screen .menu.glass .shortcutWindows button{font-weight:500;border:0;background:transparent}
-.screen .menu.glass .shortcutWindows button:is(:hover,:active){background:#8883}
 .screen .menu .shortcutPositions header strong{font-size:15px;line-height:1.25}
 
 .dockSingleMenu:has(>.dockWindowActions){position:absolute;bottom:10px;left:0;right:0}
@@ -327,3 +313,36 @@ section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
 .dockPopover:has(.dockWindowActions):after{display:none}
 .dockChoices .pinWindow button.pinPlace,.dockChoices .pinWindow button.pinClose{width:46px}
 .dockChoices .pinWindow>button:first-child{gap:6px;padding-inline:7px}
+
+/* One column for touch, including window placement and shortcut editing. */
+.screen .menu.glass[data-shortcut-list]{
+  width:min(292px,calc(100vw - 16px));padding:7px 8px;border-radius:23px;
+  overscroll-behavior:contain;scroll-padding:8px;--shortcut-divider:#88889540;
+}
+.screen .menu[data-shortcut-list] .shortcutHead{
+  padding:0 0 5px;margin-bottom:4px;border-bottom:1px solid var(--shortcut-divider);
+}
+.screen .menu.glass[data-shortcut-list] .shortcutHead button{
+  height:48px;min-height:48px;gap:12px;padding:0 12px;background:transparent;border:none;
+}
+.screen .menu.glass[data-shortcut-list] .shortcutHead button:first-child{font-size:15px;font-weight:600}
+.screen .menu.glass[data-shortcut-list] .shortcutHead button[aria-label]{width:46px;padding:0}
+.screen .menu[data-shortcut-list] .shortcutFooter:not(:empty){
+  display:block;border-top:1px solid var(--shortcut-divider);padding-top:4px;margin-top:4px;
+}
+.screen .menu.glass[data-shortcut-list] :is(.shortcutFooter,.shortcutWindows)>button,
+.screen .menu.glass[data-shortcut-list]>button{
+  display:flex;align-items:center;justify-content:flex-start;text-align:left;flex-direction:row;
+  width:100%;min-width:0;min-height:45px;height:auto;padding:10px 13px;gap:14px;
+  border:0;border-radius:13px;background:transparent;box-shadow:none;line-height:1.28;
+  font-size:14px;font-weight:400;overflow-wrap:anywhere;white-space:normal;touch-action:pan-y;
+}
+.screen .menu.glass[data-shortcut-list] :is(.shortcutFooter,.shortcutWindows)>button>svg,
+.screen .menu.glass[data-shortcut-list]>button>svg{
+  width:20px;height:20px;stroke-width:1.85;flex:none;
+}
+.screen .menu.glass[data-shortcut-list] .closeCount{margin-left:auto;font-size:13px;opacity:.8}
+.screen .menu.glass[data-shortcut-list] button[data-uninstall]{color:#ff918c}
+[data-theme=light] .screen .menu.glass[data-shortcut-list] button[data-uninstall]{color:#ac2521}
+.screen .menu.glass[data-shortcut-list] :is(.shortcutHead,.shortcutFooter,.shortcutWindows)>button:is(:hover,:active,:focus-visible),
+.screen .menu.glass[data-shortcut-list]>button:is(:hover,:active,:focus-visible){background:#88889429}

@@ -49,7 +49,7 @@ import EdgeApps from './EdgeApps';
 import {dockContacts} from './multiGesture.mjs';
 import {DeskSwitch,DeskActionPage,CornerPage,MultiWindowSettings,DexIcon,useDeskSwitch,rememberDesk,savedDesks} from './DeskSwitch';
 import Recents,{CaptionDestination} from './Recents';
-import {ShortcutInfo} from './ActiveApps';
+import {ShortcutInfo,ShortcutClose} from './ActiveApps';
 import PageEditor from './PageEditor';
 import {DockFolder,dockVisible,WindowChoices} from './DockFolder';
 import {NavBackBands} from './NavBackBands';
@@ -857,7 +857,7 @@ function DockMenu({item,tip}){
     <WindowChoices info={item} {...{choices,send,locked}}/>
     {item.members&&<button role="menuitem" onClick={()=>api.dockFolder('design',item.appKey)}><Settings/>Настройки папки</button>}
     {item.canSplit&&<button role="menuitem" onClick={()=>api.dockFolder('split',item.appKey)}><CircleMinus/>Расформировать папку</button>}
-    {item.running&&!choices.length&&<button role="menuitem" onClick={()=>send('close')}><X/>Закрыть</button>}
+    {item.running&&!choices.length&&<button role="menuitem" onClick={()=>send('close')}><X/>Закрыть приложение</button>}
     <button role="menuitem" onClick={()=>send('unpin')}><PinOff/>Убрать из избранного</button>
     {item.removable&&<button role="menuitem" onClick={()=>send('uninstall')}><Trash2/>Удалить приложение</button>}
   </div>;
@@ -2551,6 +2551,8 @@ function Launcher(){
           <button onClick={()=>open(menu.app)}><Icon app={menu.app}/><span>{menu.app.name}</span></button>
           {!isGroup(menu.app)&&!menu.app.parts&&!menu.app.command&&!menu.app.homeFile&&<button aria-label="О приложении" onClick={e=>{e.stopPropagation();setMenu({...menu,info:true})}}><Info size={21}/></button>}
         </div>
+        {!isGroup(menu.app)&&!menu.app.parts&&!menu.app.command&&!menu.app.homeFile&&!menu.app.missing&&api?.getWindows&&api?.closeWindows&&
+          <ShortcutClose key={menu.app.id} app={menu.app} api={api} notify={notify} dismiss={()=>setMenu(null)}/>}
         {!isGroup(menu.app)&&!menu.app.parts&&!menu.app.command&&!menu.app.homeFile&&!menu.app.missing&&api?.windowMode&&
           <ShortcutWindows {...{api,close,notify}} id={menu.app.id} choose={()=>setMenu({...menu,placement:true})}/>}
         {menu.app.id==='files'&&!locked&&<FileChoices choose={chooseFiles}/>}

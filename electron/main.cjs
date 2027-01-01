@@ -1293,6 +1293,13 @@ async function windowList(windows){
 let recentRevision=0,recentStamp='',recentCatalog;
 ipcMain.handle('android-shell:windows',async (event,revision)=>{
   if(event.sender!==desktop.webContents)return [];
+  if(revision==='shortcut'){
+    // No previews, icon extraction or split-layout scan for a long press.
+    const rows=await deskRows();
+    if(!rows||closing)return null;
+    focusIds=new Set(rows.map(w=>w.id));
+    return rows.map(w=>({id:w.id,appKey:windowKey(w),windowToken:windowToken(w)}));
+  }
   const watching=Number.isSafeInteger(revision);
   if(watching&&revision>0&&!desktop.isFocused())return null;
   const [result,layouts]=await Promise.all([deskRows(),guardRequests.read('splits',()=>[])]);

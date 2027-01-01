@@ -38,6 +38,6 @@ export default function ShortcutMenu({menu,children}){
   },[menu]);
   return <>
     <i ref={tip} className="shortcutTip" aria-hidden="true" hidden/>
-    <div ref={ref} className="menu glass" role="menu">{children}</div>
+    <div ref={ref} className="menu glass" role="menu" data-shortcut-list={menu.app&&!menu.placement||undefined}>{children}</div>
   </>;
 }
