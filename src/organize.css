@@ -116,7 +116,7 @@ section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
 .bar .mini[data-preview=true] .iconAnchor{outline:2px dashed #fffe;outline-offset:1px;border-radius:27%;transform:scale(.9)}
 
 /* Use the terminal's original artwork, bypassing the padded Windows thumbnail. */
-.symbol.nevroLogo,.appMark.nevroLogo{background:#0e3aaa url('./nevro-terminal.png') center/102% 102% no-repeat;border-radius:50%}
+.symbol.nevroLogo,.appMark.nevroLogo{background:#0e3aaa url('./nevro-terminal.png') center/102% 102% no-repeat;border-radius:26%}
 .bar .mini.insertHere .iconAnchor{transform:scale(1.12) translateY(-2px)}
 @media (min-width:940px){.bar .shortcuts .mini{touch-action:none}}
 .dockPopover{--card:#2b2a30;position:relative;margin:0 2px;background:var(--card);color:#fff;border-radius:21px;padding:4px 7px 6px;box-shadow:inset 0 0 0 1px #8883;animation:folderIn .14s ease-out;transform-origin:var(--tip) bottom}
@@ -346,3 +346,31 @@ section.quick.glass:has(.powerLayer){position:relative;overflow:hidden}
 [data-theme=light] .screen .menu.glass[data-shortcut-list] button[data-uninstall]{color:#ac2521}
 .screen .menu.glass[data-shortcut-list] :is(.shortcutHead,.shortcutFooter,.shortcutWindows)>button:is(:hover,:active,:focus-visible),
 .screen .menu.glass[data-shortcut-list]>button:is(:hover,:active,:focus-visible){background:#88889429}
+
+/* Use a single mask on home, app drawer, shortcuts and dock. */
+.symbol.native,.appEmblem[data-art=true]{border-radius:26%;overflow:hidden;isolation:isolate}
+:root:not([data-tinted-icons]) .symbol.native:not(:has(>img[data-white-glyph])),
+:root:not([data-tinted-icons]) .appEmblem[data-art=true]:not(:has(>img[data-white-glyph])){
+ background:linear-gradient(155deg,#fcfcfe,#e1e4ed)
+}
+.symbol.native>img:not([data-white-glyph]),.appEmblem[data-art=true]>img:not([data-white-glyph]){
+ width:100%;height:100%;object-fit:contain;transform-origin:center
+}
+/* The hidden keyboard button must not reserve space in portrait mode. */
+@media(max-width:940px){
+  :root.edgeMode.onDesktop .bar .shortcuts[role=group]{
+    --pad:0px;
+    --nav:calc(196px + clamp(36px,9vw,84px));
+    --available:calc(96vw - var(--nav) - var(--pad));
+    --tap:min(44px,calc(var(--slot) - 3px));
+    max-width:var(--available);
+    gap:clamp(3px,calc(var(--slot) - var(--tap)),1.45vw);
+  }
+  :root.edgeMode.onDesktop .bar:has(.dockPad) .shortcuts[role=group]{--pad:48px}
+  :root.edgeMode.onDesktop .bar:not(.navLeft) .shortcuts{left:calc(2vw + var(--pad))}
+  :root.edgeMode.onDesktop .bar.navLeft .shortcuts{right:calc(2vw + var(--pad))}
+  :root.edgeMode.onDesktop .bar .shortcuts .symbol{--icon:min(calc(var(--tap) - 3px),calc(clamp(32px,100vh - 8px,50px)*var(--shrink)))}
+}
+@media(max-width:600px){
+  :root.edgeMode.onDesktop .bar .shortcuts[role=group]{--nav:206px}
+}

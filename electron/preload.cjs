@@ -45,7 +45,7 @@ contextBridge.exposeInMainWorld('androidShell', {
   onFileActivity:cb=>{fileListeners.add(cb);cb(fileActivity);return ()=>fileListeners.delete(cb)},
   chooseHomeFiles:kind=>ipcRenderer.invoke('android-shell:home-file','pick',kind),
   transferHomeFiles:(action,items)=>['copy','share'].includes(action)?ipcRenderer.invoke('android-shell:home-file',action,items):null,
-  openHomeFile:(item,action='open')=>['open','runas','open-with'].includes(action)
+  openHomeFile:(item,action='open')=>['open','runas','open-with','trash'].includes(action)
     ?ipcRenderer.invoke('android-shell:home-file',action,item):null,
   onFileChange:(list,apply)=>{
     const receive=async(_,id)=>{

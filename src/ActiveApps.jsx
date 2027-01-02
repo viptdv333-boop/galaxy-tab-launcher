@@ -74,7 +74,7 @@ export function AppDetails({group,Icon,api,focus,back,pending=new Set(),launch,r
     <footer>
       {(launch||rows.length>0)&&<button disabled={pending.has(rows[0]?.id)} onClick={()=>rows.length?focus(rows[0]):launch(app)}>
         <SquareArrowOutUpRight/>Открыть</button>}
-      {known&&app.removable&&<button onClick={()=>api.uninstall(app.id).catch(()=>notify('Не удалось открыть удаление'))}><Trash2/>Удалить</button>}
+      {known&&app.removable&&<button onClick={()=>api.uninstall(app.id).catch(()=>notify('Не удалось открыть удаление'))}><Trash2/>{app.desktopFile?'Удалить файл':'Удалить'}</button>}
       {remove&&rows.length>0&&<button data-stop-app="" disabled={!rows.some(w=>!protectedIds.has(w.id)&&!pending.has(w.id))} onClick={()=>remove(group)}>
         <X/>Остановить</button>}
     </footer>

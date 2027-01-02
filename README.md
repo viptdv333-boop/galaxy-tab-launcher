@@ -5,6 +5,9 @@ A touch-first Windows desktop shell inspired by Samsung One UI. Designed for tab
 ## Features
 
 - Touch-friendly home screens, app drawer, folders and favorites
+- Double-tap or double-click inside an app to reveal the four navigation buttons
+- Automatic discovery of Windows apps, Steam games and portable programs with duplicate shortcuts merged
+- Long-press a pinned file to remove the shortcut or move the original file to the Recycle Bin after confirmation
 - Gesture navigation, recent windows and window switching
 - Quick settings with network, audio, display, power and keyboard controls
 - Battery level and charging indicator

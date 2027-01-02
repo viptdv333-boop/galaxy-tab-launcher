@@ -80,7 +80,7 @@ function resolve(item,registry){
     if(registry.fixed)return {blocked:true};
     return {kind:'package',family:registry.family,full:registry.full,name:item.name,version:registry.version,shared:registry.apps.length>1};
   }
-  if(!item.source||item.portable||!Array.isArray(registry))return null;
+  if((!item.source&&!['registration','path','shell','steam'].includes(item.origin))||item.portable||!Array.isArray(registry))return null;
   const candidates=[];
   for(const r of registry){
     const cmd=command(r);

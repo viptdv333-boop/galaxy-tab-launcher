@@ -13,8 +13,8 @@ module.exports=function removalTracker(clock=Date.now){
     return {key,family,ids};
   }
   function track(record){
-    if(!record||(!record.family&&!record.key))return;
-    pending.set(record.key||record.family,{...record,expires:clock()+15*60*1000});
+    if(!record||(!record.family&&!record.key&&!record.desktopFile))return;
+    pending.set(record.key||record.family||record.desktopFile,{...record,expires:clock()+15*60*1000});
   }
   function collect(entries,registered){
     const removed=new Set();
@@ -24,7 +24,7 @@ module.exports=function removalTracker(clock=Date.now){
       if(clock()>record.expires){pending.delete(key);continue}
       if(record.family){
         if(entries.some(item=>item.aumid?.toLowerCase().startsWith(record.family)))continue;
-      }else if(!registered||registered.has(key))continue;
+      }else if(!record.desktopFile&&(!registered||registered.has(key)))continue;
       for(const id of record.ids)if(!live.has(id)){
         record.ids.delete(id);removed.add(id);
       }

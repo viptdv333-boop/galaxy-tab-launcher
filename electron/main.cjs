@@ -307,6 +307,7 @@ function updateRunning(active=''){
     if(active&&currentWindow===active){
       workspaces.foreground(active,next.get(active));
       const appKey=next.get(active);
+        if(!appKey&&catalog)discover.observe(windows.find(w=>w.id===active)?.file);
       if(appKey&&appKey!==activeApp&&desktop&&!desktop.isDestroyed())
         desktop.webContents.send('dex',{foregroundApp:appKey});
       if(workspaces.active&&workspaces.desk(active)===workspaces.active){
@@ -1093,7 +1094,7 @@ function publish(all){
   browserSplit.catalog(entries);
   catalog=entries.map(a=>{
     const actions=edgeTasks.actionsFor(a);
-    return {id:a.id,name:a.name,icon:pack[a.id],...(browserSplit.supports(a)&&browserSplit.canonical(a.id)===a.id?{multiInstance:true}:{}),removable:a.canRemove===true,...(actions.length?{actions}:{})};
+    return {id:a.id,name:a.name,icon:pack[a.id],...(a.aliases?.length?{aliases:a.aliases}:{}),...(browserSplit.supports(a)&&browserSplit.canonical(a.id)===a.id?{multiInstance:true}:{}),removable:a.canRemove===true,...(a.desktopFile?{desktopFile:true}:{}),...(actions.length?{actions}:{})};
   });
   favorites.catalog(entries,catalog);catalogRevision++;
   updateRunning(currentWindow);
@@ -1136,23 +1137,27 @@ function refresh(){
 async function scanCatalog(){
     const links=await discover.shortcuts();
     if(closing)return;
-    const [packages,registrations]=await Promise.all([
-      discover.storeApps(),require('./uninstall-windows.cjs').inventory('',links).catch(()=>null)
+    const [packages,additional,registrations]=await Promise.all([
+      discover.storeApps(),discover.additional(links),require('./uninstall-windows.cjs').inventory('',links).catch(()=>null)
     ]);
     const {resolve}=require('./uninstall-target.cjs');
     const {registrationId}=require('./app-inventory.cjs');
     registeredPrograms=registrations?new Set(registrations.map(registrationId).filter(Boolean)):null;
     const shortcuts=[];
-    for(const app of links){
+    for(const app of [...links,...additional]){
       const plan=registrations&&resolve(app,registrations);
-      const canRemove=registrations?!!plan?.file&&await fs.promises.access(plan.file).then(()=>true,()=>false):!!findApp(app.id)?.canRemove;
+      const canRemove=app.desktopFile===true||(registrations?!!plan?.file&&await fs.promises.access(plan.file).then(()=>true,()=>false):!!findApp(app.id)?.canRemove);
       shortcuts.push({...app,canRemove,registrationId:registrations?registrationId(plan):findApp(app.id)?.registrationId});
     }
-    const all=[...shortcuts,...packages];
+    const all=discover.merge([...shortcuts,...packages]);
     const key=JSON.stringify(all);
     if(key===signature)return catalog;
+    for(const game of all.filter(a=>a.steam&&a.source)){
+      const art=await require('./steam-art.cjs')(game.source);
+      if(art)pack[game.id]=art;
+    }
     const missing=all.filter(a=>!pack[a.id]);
-    const images=await discover.extract(missing.map(a=>a.aumid?'shell:AppsFolder\\'+a.aumid:a.source||a.target));
+    const images=await discover.extract(missing.map(a=>a.aumid?'shell:AppsFolder\\'+a.aumid:a.iconFile||a.source||a.target));
     for(let offset=0;offset<missing.length;offset+=6){
       if(closing)return;
       await Promise.all(missing.slice(offset,offset+6).map(async(a,index)=>{
@@ -1183,7 +1188,7 @@ ipcMain.handle('android-shell:get-apps',()=>{
   if(catalog)return catalog;
   if(!openingCatalog)openingCatalog=discover.shortcuts().then(links=>{
     if(!catalog&&!closing){
-      publish([...links,...discover.cached()]);
+      publish(discover.merge([...links,...discover.cached()]));
       setTimeout(()=>{if(!closing)refresh()},350);
     }
     return catalog||[];
@@ -1193,8 +1198,13 @@ ipcMain.handle('android-shell:get-apps',()=>{
 const confirmUninstall=require('./uninstall.cjs')({
   find:async id=>{
     const app=findApp(id);
-    return app?.source?(await discover.shortcuts()).find(row=>row.id===id):app;
+    if(app?.source||app?.desktopFile&&!app.origin){
+      const row=(await discover.shortcuts()).find(row=>row.id===id);
+      return row&&{...row,name:app.name};
+    }
+    return app;
   },show:(owner,options)=>require('electron').dialog.showMessageBox(owner,options),
+  recycle:file=>require('electron').shell.trashItem(file),
   feedback:message=>{if(!closing)dockNotice(message)},
   capture:(plan,app)=>removedApps.capture(plan,app,catalogEntries),
   refresh:async(plan,id,record)=>{

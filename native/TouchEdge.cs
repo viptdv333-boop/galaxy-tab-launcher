@@ -441,14 +441,15 @@ sealed partial class TouchEdge : Form {
     BottomHint hint;
     Point last;
     readonly System.Windows.Forms.Timer rest=new System.Windows.Forms.Timer();
-    readonly System.Windows.Forms.Timer waitForSecond=new System.Windows.Forms.Timer{Interval=285};
+    readonly AppContact.DoubleTap pair=new AppContact.DoubleTap();
+    int tapStart;
     readonly Rectangle display;
     readonly double scale;
     IntPtr source;
     int sourcePid;
     public DockSensor(Rectangle screen,double dpi){
       display=screen;scale=dpi;
-      waitForSecond.Tick+=delegate{if(GetForegroundWindow()==source)Reveal();else Reset();};
+      SetStyle(ControlStyles.StandardDoubleClick,true);
       rest.Tick+=delegate{rest.Stop();if(GetForegroundWindow()==source)Feedback(Environment.TickCount);else Reset();};
       FormBorderStyle=FormBorderStyle.None;ShowInTaskbar=false;StartPosition=FormStartPosition.Manual;
       AutoScaleMode=AutoScaleMode.None;BackColor=Color.Black;Opacity=.005;
@@ -458,15 +459,15 @@ sealed partial class TouchEdge : Form {
     public void Sync(){
       IntPtr panel=TabletPanel.DisplayDock(MonitorFromWindow(Handle,2));
       bool needed=panel!=IntPtr.Zero&&!IsWindowVisible(panel);
-      if(swipe.Active&&(!needed||GetForegroundWindow()!=source))Reset();
+      if(!needed||(swipe.Active&&GetForegroundWindow()!=source)){pair.Reset();if(swipe.Active)Reset();}
       Present(this,needed);
     }
     protected override void Dispose(bool disposing){
-      if(disposing){waitForSecond.Dispose();rest.Dispose();if(hint!=null)hint.Dispose();}
+      if(disposing){rest.Dispose();if(hint!=null)hint.Dispose();}
       base.Dispose(disposing);
     }
     void EndSingle(){
-      waitForSecond.Stop();rest.Stop();
+      rest.Stop();
       if(hint!=null&&hint.Visible)hint.Hide();
     }
     void Reset(){EndSingle();swipe.Reset();source=IntPtr.Zero;}
@@ -486,10 +487,10 @@ sealed partial class TouchEdge : Form {
       if(phase==0&&!swipe.Active){
         source=GetForegroundWindow();
         if(GetWindowThreadProcessId(source,out sourcePid)==0||sourcePid==ownerPid){
-          Reveal();return;
+          pair.Reset();Reset();return;
         }
         stroke.Begin(pt,now);
-        waitForSecond.Start();
+        tapStart=now;
       }
       if(phase!=0&&!swipe.Active)return;
       int pid;
@@ -498,21 +499,26 @@ sealed partial class TouchEdge : Form {
       }
       bool pick;
       if(swipe.Bottom(id,phase,pt,scale,now,out pick)){
-        EndSingle();
+        pair.Reset();EndSingle();
         if(pick&&SideEdge.SplitEnabled&&FullApp(source,display,scale)){
           AllowSetForegroundWindow(ownerPid);
           Console.WriteLine("corner sidesplit "+display.Left+" "+display.Top+" "+
             source.ToInt64()+"-"+pid+" bottom");
-        }else if(!swipe.Active&&!SideEdge.SplitEnabled&&phase==2)Reveal();
+        }
         return;
       }
-      if(phase==3){Reset();return;}
+      if(phase==3){pair.Reset();Reset();return;}
       string action=stroke.Step(pt,scale,now,phase==2);
       if(phase!=2){
-        if(stroke.Moved)waitForSecond.Stop();
+        if(stroke.Moved)pair.Reset();
         last=pt;Feedback(now);return;
       }
-      if(action=="dock"){Reveal();return;}
+      if(action=="dock"){
+        if(stroke.Moved||unchecked((uint)(now-tapStart))>550)pair.Reset();
+        else if(pair.Complete(source,pt,now,(int)(28*scale))){Reveal();return;}
+        Reset();return;
+      }
+      pair.Reset();
       string origin=source.ToInt64()+"-"+pid;
       Reset();
       if(action==null)return;
@@ -528,13 +534,13 @@ sealed partial class TouchEdge : Form {
       if(m.Msg==0x024b||m.Msg==0x21){m.Result=new IntPtr(3);return;}
       if(m.Msg==0x246||m.Msg==0x245||m.Msg==0x247||m.Msg==0x24c){
         long w=m.WParam.ToInt64();int id=(int)(w&65535);uint kind;
-        if(m.Msg==0x246&&(!GetPointerType((uint)id,out kind)||kind!=2))Reveal();
+        if(!GetPointerType((uint)id,out kind)||kind==4){base.WndProc(ref m);return;}
         else Touch(id,m.Msg==0x24c||(w&0x80000000L)!=0?3:m.Msg==0x246?0:m.Msg==0x245?1:2,XY(m.LParam));
         m.Result=IntPtr.Zero;return;
       }
       base.WndProc(ref m);
     }
-    protected override void OnMouseDown(MouseEventArgs e){if(e.Button==MouseButtons.Left)Reveal();}
+    protected override void OnMouseDoubleClick(MouseEventArgs e){if(e.Button==MouseButtons.Left)Reveal();}
   }
   static int ownerPid;
   internal static IntPtr DockWindow;

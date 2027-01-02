@@ -22,6 +22,19 @@ module.exports=function favorites(file,seed){
   }catch{}
   function catalog(entries,tiles){
     apps=new Map([...tiles,...actionTiles(tiles)].map(tile=>[tile.id,tile]));
+    const aliases=new Map(tiles.flatMap(a=>(a.aliases||[]).map(old=>[old,a.id])));
+    if(aliases.size){
+      const resolve=k=>aliases.get(k)||k;
+      const folders=new Map(groups);
+      const next=saved.map(k=>{
+        if(!groups.has(k))return resolve(k);
+        const group=groups.get(k),members=[...new Set(group.members.map(resolve))];
+        if(members.length===1)return members[0];
+        folders.set(k,{...group,members});return k;
+      });
+      if(next.some((id,i)=>id!==saved[i])||[...groups.values()].some(g=>g.members.some(k=>aliases.has(k))))
+        store([...new Set(next)],folders);
+    }
     targets=new Map();
     const candidates=new Map();
     for(const a of entries){

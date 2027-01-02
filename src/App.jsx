@@ -18,7 +18,7 @@ import DockToHome from './DockToHome';
 import {checkIconContrast} from './iconContrast';
 import {useHomePull} from './useHomePull';
 import HomeMode from './HomeMode.jsx';
-import {prunePages,pruneFolder,removedTile} from './uninstalled.mjs';
+import {canonicalPages,prunePages,pruneFolder,removedTile} from './uninstalled.mjs';
 import {screenKey,modeKey,commitMode,fillHome} from './homeMode.mjs';
 import {Finder,useFinder,fileMatches,RecentQueries,FinderOptions,FinderSources,useWindowMatches} from './Finder';
 import {normal,matchSettings} from './settingsIndex';
@@ -103,7 +103,7 @@ const Icon=React.memo(function Icon({app}){
     return <span className="symbol monogram" style={{'--hue':(text.charCodeAt(0)*43+text.length*11)%360}}>{text.slice(0,2).toUpperCase()}</span>;
   }
   return <span className={'symbol '+(builtins[app.id]?app.id:app.icon?'native'+(['Google Chrome','Telegram','YouTube','WeChat','Microsoft Edge','Firefox'].includes(app.name)?' pad':''):'fallback')}>
-    {app.id==="calc"?<b className="keys"><i>+</i><i>=</i><i>−</i></b>:app.name==="YouTube"?<b className="youtube">▶</b>:app.icon&&!builtins[app.id]?<img draggable="false" onLoad={checkIconContrast} onError={()=>setFailed(true)} src={app.icon} alt=""/>:<Symbol size="62%" strokeWidth={2.15}/>}
+    {app.id==="calc"?<b className="keys"><i>+</i><i>=</i><i>−</i></b>:app.name==="YouTube"&&!app.icon?<b className="youtube">▶</b>:app.icon&&!builtins[app.id]?<img draggable="false" onLoad={checkIconContrast} onError={()=>setFailed(true)} src={app.icon} alt=""/>:<Symbol size="62%" strokeWidth={2.15}/>}
   </span>;
 });
 function Tile({app,open,menu,compact=false,move,selected,face}){
@@ -859,7 +859,7 @@ function DockMenu({item,tip}){
     {item.canSplit&&<button role="menuitem" onClick={()=>api.dockFolder('split',item.appKey)}><CircleMinus/>Расформировать папку</button>}
     {item.running&&!choices.length&&<button role="menuitem" onClick={()=>send('close')}><X/>Закрыть приложение</button>}
     <button role="menuitem" onClick={()=>send('unpin')}><PinOff/>Убрать из избранного</button>
-    {item.removable&&<button role="menuitem" onClick={()=>send('uninstall')}><Trash2/>Удалить приложение</button>}
+    {item.removable&&<button role="menuitem" onClick={()=>send('uninstall')}><Trash2/>{item.desktopFile?'Удалить файл':'Удалить приложение'}</button>}
   </div>;
 }
 function DropPreview({drop}){
@@ -999,6 +999,7 @@ function Launcher(){
   const lookup=React.useMemo(()=>{
     const items=new Map();
     for(const a of apps){items.set(a.id,a);if(!items.has(a.name))items.set(a.name,a);}
+    for(const app of apps)for(const id of app.aliases||[])if(!items.has(id))items.set(id,app);
     for(const tile of actionTiles(apps))items.set(tile.id,tile);
     for(const link of files.links){
       const id=fileSlot(link);
@@ -1243,12 +1244,18 @@ function Launcher(){
     if(isBar||!apps.length)return;
     const known=new Set(read(storage('known'),[]));
     const removed=uninstalled.current;
-    let current=pages;
+    const aliases=new Map(apps.flatMap(a=>(a.aliases||[]).map(old=>[old,a.id])));
+    let current=canonicalPages(pages,aliases);
+    if(aliases.size){
+      for(const [old,id] of aliases)if(known.has(old))known.add(id);
+      const groups=canonicalPages([drawerGroups],aliases)[0].filter(isGroup);
+      if(JSON.stringify(groups)!==JSON.stringify(drawerGroups))saveGroups(groups);
+    }
     if(removed.size){
       uninstalled.current=new Set();
       for(const app of apps)removed.delete(app.id);
       if(removed.size){
-        current=prunePages(pages,removed);
+        current=prunePages(current,removed);
         for(const id of removed)known.delete(id);
         // Both home layouts are independent. Preserve the inactive layout's grid.
         const other=name=>screenKey(!only,name);
@@ -1699,13 +1706,26 @@ function Launcher(){
     transferringFiles.current=true;
     setMenu(null);
     const launch=action==='runas'||action==='open-with';
-    const failed=launch?'Не удалось открыть файл':action==='copy'?'Не удалось скопировать. Проверьте доступ к файлам':'Не удалось открыть меню «Поделиться»';
+    const failed=action==='trash'?'Не удалось переместить файл в корзину':launch?'Не удалось открыть файл':action==='copy'?'Не удалось скопировать. Проверьте доступ к файлам':'Не удалось открыть меню «Поделиться»';
     try{
       const targets=items.map(app=>files.find(app.id));
-      const result=launch?await files.open(items[0],action):await api.transferHomeFiles(action,targets);
+      const result=launch||action==='trash'?await files.open(items[0],action):await api.transferHomeFiles(action,targets);
       if(result?.error==='cancelled')return;
       if(!result?.ok){notify(failed);return}
       const ids=new Set(items.map(t=>t.id));
+      if(action==='trash'){
+        const original=targets[0].id;
+        for(const t of files.links)if(t.id===original)ids.add(fileSlot(t));
+        // Read current layouts again after the asynchronous native confirmation.
+        for(const mode of [false,true]){
+          const key=screenKey(mode,'pages'),layout=read(key,mode===only?pages:[]);
+          if(!layout.length)continue;
+          const next=prunePages(layout,ids);
+          localStorage.setItem(key,JSON.stringify(next));
+          if(mode===only)setPages(next);
+        }
+        rememberRemoval(null);showFolder(null);notify('Файл перемещён в корзину');
+      }
       select(prev=>prev.filter(x=>!ids.has(resolve(pages[x.page]?.[x.index])?.id)));
       if(action==='copy')notify('Скопировано в буфер · '+targets.length);
     }catch{notify(failed)}
@@ -2593,7 +2613,7 @@ function Launcher(){
         {!locked&&!panel&&!folder&&!menu.parent&&home.map(id).includes(menu.app.id)&&<button data-select="true" onClick={()=>{choose(home.map(id).indexOf(menu.app.id));setMenu(null);}}><Check size={16}/>Выбрать</button>}
         {!locked&&!panel&&!folder&&!menu.parent&&(!only||menu.app.parts||menu.app.command||menu.app.homeFile)&&home.map(id).includes(menu.app.id)&&
           <button data-remove-home onClick={()=>removeShortcut(menu.app)}><CircleMinus size={16}/>{isGroup(menu.app)?'Убрать с главного экрана':'Удалить ярлык'}</button>}
-        {menu.app.removable&&<button data-uninstall onClick={()=>{api.uninstall(menu.app.id).catch(()=>notify('Не удалось открыть удаление'));setMenu(null);}}><Trash2 size={16}/>Удалить приложение</button>}
+        {menu.app.removable&&<button data-uninstall onClick={()=>{api.uninstall(menu.app.id).catch(()=>notify('Не удалось открыть удаление'));setMenu(null);}}><Trash2 size={16}/>{menu.app.desktopFile?'Удалить файл':'Удалить приложение'}</button>}
         </div></>}
       </ShortcutMenu>
     </div>}

@@ -3,18 +3,18 @@ const {resolve}=require('./uninstall-target.cjs');
 const windows=require('./uninstall-windows.cjs');
 function snapshot(plan){
   if(plan.kind==='package')return plan.full;
-  const stat=fs.statSync(plan.file);
+  const stat=fs.lstatSync(plan.file);
   if(!stat.isFile())throw Error('No uninstaller');
-  return [stat.size,stat.mtimeMs,stat.ino].join(':');
+  return [stat.dev,stat.size,stat.birthtimeMs,stat.mtimeMs,stat.ino].join(':');
 }
-const identity=item=>item&&JSON.stringify([item.id,item.name,item.source,item.aumid,item.target,item.arguments,item.steam]);
-module.exports=function uninstall({find,refresh,capture,show,inventory=windows.inventory,launch=windows.launch,stamp=snapshot,feedback}){
+const identity=item=>item&&JSON.stringify([item.id,item.name,item.source,item.aumid,item.target,item.arguments,item.steam,!!item.desktopFile]);
+module.exports=function uninstall({find,refresh,capture,show,recycle,inventory=windows.inventory,launch=windows.launch,stamp=snapshot,feedback}){
   let asking=false;
   const pending=new Set();
   return async (parent,app,modal)=>{
     const alive=modal?.alive||(()=>parent&&!parent.isDestroyed()&&parent.isVisible());
     const prompt=modal?.ask||show;
-    if(!alive()||!app||asking||(!app.aumid&&!app.source))return false;
+    if(!alive()||!app||asking||(!app.aumid&&!app.source&&!app.desktopFile&&!app.origin))return false;
     asking=true;
     const original=identity(app),family=app.aumid?.split('!')[0]||'';
     const resolveNow=async()=>resolve(app,await inventory(family,[app]));
@@ -23,6 +23,22 @@ module.exports=function uninstall({find,refresh,capture,show,inventory=windows.i
       return false;
     };
     try{
+      // Re-read the desktop entry and verify the exact file before recycling.
+      if(app.desktopFile&&app.portable&&!app.source&&!app.aumid&&/\.exe$/i.test(app.target)&&recycle){
+        const plan={kind:'desktop-file',file:app.target},before=stamp(plan);
+        if(identity(await find(app.id))!==original||!alive())return false;
+        const choice=await prompt(parent,{type:'question',title:'Удалить файл',
+          message:'Переместить файл «'+require('node:path').win32.basename(app.target)+'» в корзину?',
+          detail:app.target+'\n\nУдалится только этот файл. Установленные программы останутся на месте. Если папка синхронизируется, изменение передастся на другие устройства.',
+          buttons:['Отмена','В корзину'],defaultId:0,cancelId:0});
+        if(choice.response!==1||!alive())return false;
+        if(identity(await find(app.id))!==original||stamp(plan)!==before||!alive())
+          return await problem('Файл изменился. Откройте меню заново.');
+        try{await recycle(plan.file)}catch{return await problem('Не удалось переместить файл в корзину. Проверьте, не открыт ли он.')}
+        await refresh(plan,app.id,{desktopFile:app.id,ids:new Set([app.id])});
+        feedback('В корзине · '+app.name);
+        return true;
+      }
       const plan=await resolveNow();
       if(!alive())return false;
       if(!plan)return await problem('Для этого ярлыка не удалось однозначно определить программу удаления. Можно убрать только ярлык с главного экрана.');

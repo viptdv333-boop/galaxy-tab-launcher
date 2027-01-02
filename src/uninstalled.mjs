@@ -28,3 +28,27 @@ export function prunePages(pages,ids){
     return collapsed.size?next.map(item=>collapsed.has(item?.part)?null:item):next;
   });
 }
+
+// Preserve the first visible location of each merged shortcut, including folders.
+// Unrelated manual copies and placeholders for temporarily absent drives survive.
+export function canonicalPages(pages,aliases){
+  if(!aliases.size)return pages;
+  const targets=new Set(aliases.values()),seen=new Set();
+  function resolve(k){
+    const id=aliases.get(k)||k;
+    if(!targets.has(id))return k;
+    if(seen.has(id))return null;
+    seen.add(id);
+    return id;
+  }
+  return pages.map(page=>{
+    const collapsed=new Set();
+    const next=page.map(k=>{
+      if(!Array.isArray(k?.members))return resolve(k);
+      const members=k.members.map(resolve).filter(Boolean);
+      if(members.length>=2)return {...k,members};
+      collapsed.add(k.id);return members[0]||null;
+    });
+    return next.map(k=>k?.part&&collapsed.has(k.part)?null:k);
+  });
+}

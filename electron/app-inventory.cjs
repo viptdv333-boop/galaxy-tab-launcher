@@ -94,7 +94,7 @@ function merge(catalog,find,data){
       registeredName:meta&&norm(meta.name)!==norm(item.name)?meta.name:undefined,
       kind:family?'package':item.id==='settings'||item.id==='files'?'system':entry.portable?'portable':meta?'desktop':'shortcut',
       version:pkg?.version||meta?.version,publisher:publisher?.[1]||publisher?.[2]||meta?.publisher,
-      removable:!!item.removable&&!pkg?.fixed});
+      ...(item.desktopFile?{desktopFile:true}:{}),removable:!!item.removable&&!pkg?.fixed});
   }
   for(const [id,row] of records)if(!matches.has(id))rows.push(row);
   return {rows,partial:!data||!!data.warnings};

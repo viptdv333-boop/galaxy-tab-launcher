@@ -113,7 +113,7 @@ export function AppBrowser({back,tell,system,question,ask,scroll}){
       </div></section>}
       <section>{[['Название в Windows',current.registeredName],['Издатель',current.publisher],['Версия',current.version],['Установлено',current.stamp&&date(current.stamp)],['Размер по данным Windows',current.bytes&&size(current.bytes)]].map(([key,val])=>val?<div className="prefLine appFact" key={key}>{key}<small>{val}</small></div>:null)}</section>
       {current.launchable&&current.removable&&<section><button className="prefRow" data-remove-app="" disabled={busy} onClick={()=>run('uninstall')}>
-        Удалить приложение<Trash2 size={20}/></button></section>}
+        {current.desktopFile?'Удалить файл':'Удалить приложение'}<Trash2 size={20}/></button></section>}
       <section><button className="prefRow" disabled={busy} onClick={()=>current.launchable?run('details'):system('apps')}>
         <span>Управление в Windows<small>{current.kind==='package'?'Параметры пакета':'Список установленных программ'}</small></span><ArrowUpRight size={18}/></button></section>
     </>}</div>;

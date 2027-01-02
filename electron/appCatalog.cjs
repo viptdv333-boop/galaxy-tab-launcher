@@ -68,6 +68,8 @@ async function launchApp(id,packages) {
   }
   if(id==='calc'||entry?.aumid)return !!packages&&packages.open(entry);
   if(entry?.source&&fs.existsSync(entry.source))return !(await require('electron').shell.openPath(entry.source));
+  if(entry?.origin&&/^[A-Z]:\\.*[.]exe$/i.test(entry.target)&&fs.existsSync(entry.target))
+    return !(await require('electron').shell.openPath(entry.target));
   if (!entry || path.extname(entry.target).toLowerCase() !== '.exe') return false;
   const cwd = entry.workingDirectory || path.dirname(entry.target);
   if (!fs.existsSync(cwd) || !fs.existsSync(entry.target)) return false;

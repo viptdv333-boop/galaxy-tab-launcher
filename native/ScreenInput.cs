@@ -124,7 +124,15 @@ abstract class ScreenInput : NativeWindow {
   void Receive(IntPtr raw){
     uint length=(uint)input.Length;
     uint received=GetRawInputData(raw,0x10000003,input,ref length,24);
-    if(received<32||received>input.Length||I(input,0)!=2)return;
+    if(received<32||received>input.Length)return;
+    if(I(input,0)==0&&received>=48){
+      // RAWMOUSE button flags. Ignore synthetic mouse events promoted from touch.
+      int buttons=U(input,28);
+      if((BitConverter.ToUInt32(input,44)&0xffffff00u)!=0xff515700u)
+        MouseButtonsChanged(buttons);
+      return;
+    }
+    if(I(input,0)!=2)return;
     ScreenSource panel;
     if(!screens.TryGetValue(new IntPtr(BitConverter.ToInt64(input,8)),out panel))return;
     int size=I(input,24),count=I(input,28);
@@ -135,15 +143,22 @@ abstract class ScreenInput : NativeWindow {
       Emit(panel);
     }
   }
+  protected virtual void MouseButtonsChanged(int buttons){}
   protected abstract void Emit(ScreenSource panel);
   protected override void WndProc(ref Message m){
     if(m.Msg==0x00ff)Receive(m.LParam);
     
     base.WndProc(ref m);
   }
-  protected bool Register(bool changes=false){
+  protected bool Register(bool changes=false,bool mouse=false){
     CreateHandle(new CreateParams{Parent=new IntPtr(-3),Caption=GetType().Name});
     Registration digitizer=new Registration{Page=13,Usage=4,Flags=changes?0x2100u:0x100u,Target=Handle};
-    return RegisterRawInputDevices(new[]{digitizer},1,(uint)Marshal.SizeOf(typeof(Registration)));
+    uint size=(uint)Marshal.SizeOf(typeof(Registration));
+    bool ok=RegisterRawInputDevices(new[]{digitizer},1,size);
+    if(mouse){
+      var pointer=new Registration{Page=1,Usage=2,Flags=0x100u,Target=Handle};
+      ok=RegisterRawInputDevices(new[]{pointer},1,size)||ok;
+    }
+    return ok;
   }
 }

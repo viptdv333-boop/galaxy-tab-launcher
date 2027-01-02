@@ -28,7 +28,7 @@ function openFolder(file){
     child.once('spawn',()=>{child.unref();resolve(true)});
   });
 }
-module.exports=function homeFiles({safeStorage,dialog,openFile=require('./file-open.cjs'),openDirectory=openFolder,transfer=require('./file-transfer.cjs')}){
+module.exports=function homeFiles({safeStorage,dialog,shell,openFile=require('./file-open.cjs'),openDirectory=openFolder,transfer=require('./file-transfer.cjs')}){
   let picking=false,transferring=false;
   async function decode(arg){
     if(typeof arg?.token!=='string'||arg.token.length>300000)return null;
@@ -84,6 +84,28 @@ module.exports=function homeFiles({safeStorage,dialog,openFile=require('./file-o
           }
           if(win.isDestroyed()||!win.isFocused()||win.isMinimized())return null;
           return {ok:await transfer(action,[...paths])};
+        }finally{transferring=false}
+      }
+      if(action==='trash'){
+        if(transferring||!shell||!win.isFocused()||win.isMinimized())return null;
+        transferring=true;
+        try{
+          const item=await target(arg);
+          if(!item||item.type==='folder'||win.isDestroyed())return null;
+          const stamp=async()=>{
+            const st=await fs.lstat(item.file,{bigint:true});
+            if(!st.isFile()||st.isSymbolicLink())throw Error('changed');
+            return [st.dev,st.ino,st.size,st.mtimeNs,st.birthtimeNs].join(':');
+          };
+          const before=await stamp();
+          const answer=await dialog.showMessageBox(win,{type:'question',title:'Удалить файл',
+            message:'Переместить «'+item.name+'» в корзину?',
+            detail:item.file+'\n\nБудет удалён исходный файл. Если папка синхронизируется, изменение передастся на другие устройства.',
+            buttons:['Отмена','В корзину'],defaultId:0,cancelId:0,noLink:true});
+          if(answer.response!==1)return {error:'cancelled'};
+          if(win.isDestroyed()||win.isMinimized()||!win.isVisible()||before!==await stamp())return {error:'changed'};
+          await shell.trashItem(item.file);
+          return {ok:true};
         }finally{transferring=false}
       }
       if(!['open','runas','open-with'].includes(action))return null;

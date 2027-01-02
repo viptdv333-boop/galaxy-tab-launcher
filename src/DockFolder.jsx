@@ -264,7 +264,7 @@ export function DockFolder({item,Icon,Tile,close,DropPreview}){
         {info?.running&&!choices.length&&<button role="menuitem" data-close-member onClick={()=>send('close')}><X/>Закрыть</button>}
         <button role="menuitem" data-extract-member onClick={()=>release(menu.a.id)}><CircleMinus/>Убрать из папки</button>
         <button role="menuitem" onClick={()=>release(menu.a.id,'unpinMember')}><PinOff/>Убрать из избранного</button>
-        {info?.removable&&<button role="menuitem" data-uninstall-member onClick={()=>send('uninstall')}><Trash2/>Удалить приложение</button>}
+        {info?.removable&&<button role="menuitem" data-uninstall-member onClick={()=>send('uninstall')}><Trash2/>{menu.a.desktopFile?'Удалить файл':'Удалить приложение'}</button>}
       </div>
     </div>}
     {error&&<div role="alert" className="dockHint">{error}</div>}
